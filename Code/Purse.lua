@@ -10,7 +10,7 @@ local frame, goldText, bagText
 
 local function iconAndText(file, anchor)
     local icon = frame:CreateTexture(nil, "ARTWORK")
-    icon:SetTexture(MEDIA .. file)
+    icon:SetTexture(MEDIA .. file .. ".png")
     icon:SetSize(ICON_SIZE, ICON_SIZE)
     if anchor then
         icon:SetPoint("LEFT", anchor, "RIGHT", 12, 0)

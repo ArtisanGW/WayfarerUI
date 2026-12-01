@@ -37,7 +37,7 @@ local function heartTexture(list, index, parent, file, layer)
     local texture = list[index]
     if not texture then
         texture = parent:CreateTexture(nil, layer)
-        texture:SetTexture(MEDIA .. file)
+        texture:SetTexture(MEDIA .. file .. ".png")
         texture:SetSize(HEART_SIZE, HEART_SIZE)
         texture:SetPoint("TOPLEFT", (index - 1) * HEART_SIZE, 0)
         list[index] = texture

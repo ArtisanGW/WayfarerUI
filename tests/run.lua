@@ -19,6 +19,15 @@ check(PlayerFrame.parent ~= UIParent and PlayerFrame.parent.shown == false, "the
 check(hearts and hearts.shown, "the hearts show")
 check(harness.shownTextures(hearts, "heart-empty") == 10, "10 empty hearts")
 check(harness.shownTextures(harness.fullRow(), "heart-full") == 10, "10 full hearts")
+-- The game finds a PNG only by its full name: with no extension it looks for .blp/.tga.
+local allNamed = true
+for _, frame in ipairs({ hearts, harness.fullRow(), HeartRowPurse }) do
+    for _, texture in ipairs(frame.textures) do
+        local file = rawget(texture, "texture")
+        if file and file:find("HeartRow", 1, true) and not file:find("%.png$") then allNamed = false end
+    end
+end
+check(allNamed, "every art file is named with its .png extension")
 
 -- Health and power: the secret values go to the bars as they are.
 local healthBar, powerBar = harness.healthBar(), harness.powerBar()
