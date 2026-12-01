@@ -1,0 +1,30 @@
+# Heart Row
+
+A row of hearts for your health with a power bar under it, in place of the
+player frame, and a gold and free bag slots counter at the bottom left.
+
+- Each heart is a share of your max health; the last one fills in part.
+- The power bar takes your power type's color (mana, rage, energy).
+- Settings (Options > AddOns > Heart Row, or `/hrow`):
+  - Game player frame: shows the game's player frame instead of the hearts
+  - Hearts: how many hearts your full health makes (3 to 20)
+  - Scale: the size of the hearts
+  - Text size: the size of the gold and bags counter
+
+## Your own art
+
+The art is in `Code/Media/` (64x64 PNG with alpha):
+- `heart-full.png`, `heart-empty.png`
+- `coin.png`, `bag.png`
+
+Replace any of them with your own file of the same name. New or changed
+image files show only after a full game restart, not a `/reload`.
+
+## Game limits
+
+- One row of hearts: health values are secret on this client, so the addon
+  can't split them over several rows. The hearts follow the game's own health
+  bar fill instead.
+- The game's player frame is hidden by moving it under a hidden frame. In a
+  fight that waits for the fight's end.
+- A cast bar locked to the player frame (Edit Mode) hides with it.

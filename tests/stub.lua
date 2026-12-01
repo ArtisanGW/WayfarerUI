@@ -1,0 +1,166 @@
+-- Stand-ins for the game, enough to run the addon outside it: frames that
+-- remember what was done to them, the player frame, the player's health,
+-- power, money and bags, and values that are secret like the game's.
+-- Returns the harness the tests drive. Run from the repo root.
+local harness = { frames = {} }
+
+-- A secret number: any compare or math on it is an error, as in the game.
+local secretMeta = {}
+local function refuse() error("attempt to use a secret number value", 2) end
+for _, name in ipairs({ "__lt", "__le", "__eq", "__add", "__sub", "__mul", "__div", "__unm", "__concat" }) do
+    secretMeta[name] = refuse
+end
+function harness.secret(value) return setmetatable({ value = value }, secretMeta) end
+issecretvalue = function(value) return getmetatable(value) == secretMeta end
+
+local function newRegion()
+    local region = { alpha = 1, shown = true, points = {} }
+    function region:SetShown(shown) self.shown = shown end
+    function region:SetTexture(file) self.texture = file end
+    function region:SetText(text) self.text = text end
+    function region:SetPoint(...) self.points[#self.points + 1] = { ... } end
+    function region:SetWidth(width) self.width = width end
+    function region:SetScale(scale) self.scale = scale end
+    function region:SetStatusBarColor(r, g, b, a) self.color = { r, g, b, a } end
+    return setmetatable(region, { __index = function() return function() end end })
+end
+
+local function newFrame(frameType, parent)
+    local frame = newRegion()
+    frame.frameType, frame.parent, frame.events, frame.textures, frame.fontStrings = frameType, parent, {}, {}, {}
+    frame.statusBarTexture = newRegion()
+    function frame:RegisterEvent(event) self.events[event] = true end
+    function frame:RegisterUnitEvent(event) self.events[event] = true end
+    function frame:UnregisterEvent(event) self.events[event] = nil end
+    function frame:UnregisterAllEvents() self.events = {} end
+    function frame:SetScript(scriptName, handler) if scriptName == "OnEvent" then self.onEvent = handler end end
+    function frame:Show() self.shown = true end
+    function frame:Hide() self.shown = false end
+    function frame:GetParent() return self.parent end
+    function frame:SetParent(newParent) self.parent = newParent end
+    function frame:IsForbidden() return false end
+    function frame:SetClipsChildren(clips) self.clipsChildren = clips end
+    function frame:GetStatusBarTexture() return self.statusBarTexture end
+    function frame:CreateTexture()
+        local texture = newRegion()
+        self.textures[#self.textures + 1] = texture
+        return texture
+    end
+    function frame:CreateFontString()
+        local fontString = newRegion()
+        self.fontStrings[#self.fontStrings + 1] = fontString
+        return fontString
+    end
+    function frame:SetMinMaxValues(minimum, maximum) self.minimum, self.maximum = minimum, maximum end
+    function frame:SetValue(value) self.value = value end
+    harness.frames[#harness.frames + 1] = frame
+    return frame
+end
+CreateFrame = function(frameType, name, parent)
+    local frame = newFrame(frameType, parent)
+    if name then _G[name] = frame end
+    return frame
+end
+
+function harness.fire(event, ...)
+    for _, frame in ipairs(harness.frames) do
+        if frame.onEvent and frame.events[event] then frame.onEvent(frame, event, ...) end
+    end
+end
+
+UIParent = newFrame("Frame")
+PlayerFrame = newFrame("Button", UIParent)
+
+local inCombat = false
+InCombatLockdown = function() return inCombat end
+function harness.setCombat(value)
+    inCombat = value
+    if not value then harness.fire("PLAYER_REGEN_ENABLED") end
+end
+geterrorhandler = function() return error end
+
+Enum = { PowerType = { Mana = 0, Energy = 3 } }
+PowerBarColor = { MANA = { r = 0, g = 0, b = 1 }, ENERGY = { r = 1, g = 1, b = 0 } }
+local powerType, powerToken = Enum.PowerType.Mana, "MANA"
+UnitPowerType = function() return powerType, powerToken end
+function harness.setPowerType(value, token)
+    powerType, powerToken = value, token
+    harness.fire("UNIT_DISPLAYPOWER", "player")
+end
+
+harness.health, harness.maxHealth = harness.secret(800), harness.secret(1000)
+UnitHealth = function() return harness.health end
+UnitHealthMax = function() return harness.maxHealth end
+harness.power, harness.maxPower = harness.secret(300), harness.secret(500)
+UnitPower = function() return harness.power end
+UnitPowerMax = function() return harness.maxPower end
+
+harness.money, harness.freeSlots = 0, 0
+GetMoney = function() return harness.money end
+C_Container = { CalculateTotalNumberOfFreeBagSlots = function() return harness.freeSlots end }
+BreakUpLargeNumbers = function(number)
+    local text = tostring(number)
+    repeat
+        local count
+        text, count = text:gsub("^(%d+)(%d%d%d)", "%1,%2")
+    until count == 0
+    return text
+end
+
+SlashCmdList = {}
+
+-- Loads the addon's files in toc order with one shared addon table, then
+-- fires the load events.
+function harness.load()
+    local addon = {}
+    for line in io.lines("HeartRow.toc") do
+        local path = line:match("^(Code[/\\].-%.lua)%s*$")
+        if path then assert(loadfile((path:gsub("\\", "/"))))("HeartRow", addon) end
+    end
+    harness.addon = addon
+    harness.fire("ADDON_LOADED", "HeartRow")
+    harness.fire("PLAYER_ENTERING_WORLD")
+    return addon
+end
+
+-- Our frames' parts, found by what they hold.
+function harness.hearts() return HeartRowHearts end
+function harness.healthBar()
+    for _, frame in ipairs(harness.frames) do
+        if frame.parent == HeartRowHearts and frame.frameType == "StatusBar" and rawget(frame, "color") and frame.color[4] == 0 then
+            return frame
+        end
+    end
+end
+function harness.powerBar()
+    for _, frame in ipairs(harness.frames) do
+        if frame.parent == HeartRowHearts and frame.frameType == "StatusBar" and frame ~= harness.healthBar() then
+            return frame
+        end
+    end
+end
+function harness.clip()
+    for _, frame in ipairs(harness.frames) do
+        if rawget(frame, "clipsChildren") then return frame end
+    end
+end
+function harness.shownTextures(frame, file)
+    local count = 0
+    for _, texture in ipairs(frame.textures) do
+        if texture.shown and rawget(texture, "texture") and texture.texture:find(file, 1, true) then count = count + 1 end
+    end
+    return count
+end
+function harness.fullRow()
+    for _, frame in ipairs(harness.frames) do
+        if frame.parent == harness.clip() then return frame end
+    end
+end
+
+function harness.setOption(key, value)
+    HeartRowDB[key] = value
+    harness.addon.Refresh()
+    harness.addon.LayoutHearts()
+end
+
+return harness

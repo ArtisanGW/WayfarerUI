@@ -1,0 +1,124 @@
+-- The hearts: one row at the top left, empty hearts under full ones. The full
+-- row is cut at the right edge of an unseen health StatusBar's fill, so each
+-- heart is a share of max health and fills in part (half hearts and less).
+-- Health and power values can be secret on this client: they go straight to
+-- the StatusBars, never compared or computed.
+local _, addon = ...
+
+local HEART_SIZE = 32
+local MEDIA = "Interface\\AddOns\\HeartRow\\Code\\Media\\"
+local POWER_HEIGHT = 10
+
+local frame, healthBar, fullRow, powerBar
+local emptyHearts, fullHearts = {}, {}
+
+local function isSecret(value)
+    return issecretvalue ~= nil and issecretvalue(value)
+end
+
+local function updateHealth()
+    healthBar:SetMinMaxValues(0, UnitHealthMax("player"))
+    healthBar:SetValue(UnitHealth("player"))
+end
+
+local function updatePowerColor()
+    local _, powerToken = UnitPowerType("player")
+    local color = PowerBarColor and not isSecret(powerToken) and PowerBarColor[powerToken]
+    color = color or { r = 0, g = 0, b = 1 }
+    powerBar:SetStatusBarColor(color.r, color.g, color.b)
+end
+
+local function updatePower()
+    powerBar:SetMinMaxValues(0, UnitPowerMax("player"))
+    powerBar:SetValue(UnitPower("player"))
+end
+
+local function heartTexture(list, index, parent, file, layer)
+    local texture = list[index]
+    if not texture then
+        texture = parent:CreateTexture(nil, layer)
+        texture:SetTexture(MEDIA .. file)
+        texture:SetSize(HEART_SIZE, HEART_SIZE)
+        texture:SetPoint("TOPLEFT", (index - 1) * HEART_SIZE, 0)
+        list[index] = texture
+    end
+    return texture
+end
+
+-- Draws as many hearts as the setting asks; extra ones from a larger count
+-- are hidden, not thrown away.
+function addon.LayoutHearts()
+    if not frame then return end
+    local settings = addon.Settings()
+    local count = settings.hearts
+    local width = count * HEART_SIZE
+    frame:SetSize(width, HEART_SIZE + 2 + POWER_HEIGHT)
+    frame:SetScale(settings.scale)
+    healthBar:SetWidth(width)
+    fullRow:SetWidth(width)
+    powerBar:SetWidth(width - 8)
+    for index = 1, math.max(count, #emptyHearts) do
+        local shown = index <= count
+        heartTexture(emptyHearts, index, frame, "heart-empty", "BACKGROUND"):SetShown(shown)
+        heartTexture(fullHearts, index, fullRow, "heart-full", "ARTWORK"):SetShown(shown)
+    end
+end
+
+local function createHearts()
+    frame = CreateFrame("Frame", "HeartRowHearts", UIParent)
+    frame:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 16, -16)
+
+    -- Only its fill's right edge is used: the fill itself is see-through.
+    healthBar = CreateFrame("StatusBar", nil, frame)
+    healthBar:SetPoint("TOPLEFT")
+    healthBar:SetHeight(HEART_SIZE)
+    healthBar:SetStatusBarTexture("Interface\\Buttons\\WHITE8X8")
+    healthBar:SetStatusBarColor(1, 1, 1, 0)
+
+    local clip = CreateFrame("Frame", nil, healthBar)
+    clip:SetClipsChildren(true)
+    clip:SetPoint("TOPLEFT", healthBar, "TOPLEFT")
+    clip:SetPoint("BOTTOMRIGHT", healthBar:GetStatusBarTexture(), "BOTTOMRIGHT")
+
+    fullRow = CreateFrame("Frame", nil, clip)
+    fullRow:SetPoint("TOPLEFT", healthBar, "TOPLEFT")
+    fullRow:SetHeight(HEART_SIZE)
+
+    powerBar = CreateFrame("StatusBar", nil, frame)
+    powerBar:SetPoint("TOPLEFT", healthBar, "BOTTOMLEFT", 4, -2)
+    powerBar:SetHeight(POWER_HEIGHT)
+    powerBar:SetStatusBarTexture("Interface\\TargetingFrame\\UI-StatusBar")
+    local backdrop = powerBar:CreateTexture(nil, "BACKGROUND")
+    backdrop:SetAllPoints()
+    backdrop:SetColorTexture(0, 0, 0, 0.6)
+
+    frame:SetScript("OnEvent", function(_, event)
+        if event == "UNIT_HEALTH" or event == "UNIT_MAXHEALTH" then
+            updateHealth()
+            return
+        end
+        if event == "UNIT_DISPLAYPOWER" then updatePowerColor() end
+        updatePower()
+    end)
+    addon.LayoutHearts()
+end
+
+function addon.ShowHearts(shown)
+    if not shown then
+        if frame then
+            frame:UnregisterAllEvents()
+            frame:Hide()
+        end
+        return
+    end
+    if not frame then createHearts() end
+    frame:RegisterUnitEvent("UNIT_HEALTH", "player")
+    frame:RegisterUnitEvent("UNIT_MAXHEALTH", "player")
+    frame:RegisterUnitEvent("UNIT_POWER_FREQUENT", "player")
+    frame:RegisterUnitEvent("UNIT_MAXPOWER", "player")
+    frame:RegisterUnitEvent("UNIT_DISPLAYPOWER", "player")
+    updateHealth()
+    updatePowerColor()
+    updatePower()
+    frame:Show()
+end

@@ -1,0 +1,17 @@
+# Summary
+
+A row of hearts for your health and a gold and bags counter, in place of the player frame.
+
+# License
+
+GPLv3
+
+# Description
+
+A row of hearts for your health with a power bar under it, in place of the player frame, and a gold and free bag slots counter at the bottom left.
+
+Settings (Options > AddOns > Heart Row, or /hrow):
+- Game player frame
+- Hearts
+- Scale
+- Text size

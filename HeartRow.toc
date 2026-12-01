@@ -1,0 +1,15 @@
+## Interface: 16001
+## Title: Heart Row
+## Notes: A row of hearts for your health with a power bar under it, in place of the player frame, and a gold and free bag slots counter. Commands: /hrow.
+## Author: Artisan
+## Version: @project-version@
+## SavedVariables: HeartRowDB
+## Category: Unreleased Interface
+## IconTexture: Interface\AddOns\HeartRow\Code\Media\icon-64.png
+## AddonCompartmentFunc: HeartRow_OnAddonCompartmentClick
+
+Code/HeartRow.lua
+Code/TextSize.lua
+Code/Hearts.lua
+Code/Purse.lua
+Code/Settings.lua

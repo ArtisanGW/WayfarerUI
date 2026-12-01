@@ -1,0 +1,70 @@
+-- Heart Row: a row of hearts for health with a power bar under it, in place
+-- of the game's player frame, and a gold and free bag slots counter.
+-- Files, in load order:
+--   Code/HeartRow.lua   saved settings, events, hiding the game's player frame
+--   Code/TextSize.lua   the text size slider (DevTools/luaSnippets/TextSize.lua)
+--   Code/Hearts.lua     the hearts and the power bar, top left
+--   Code/Purse.lua      the gold and free bag slots counter, bottom left
+--   Code/Settings.lua   the settings page (Options > AddOns), /hrow
+local addonName, addon = ...
+
+local DEFAULTS = { gamePlayerFrame = false, hearts = 10, scale = 1, textSize = 12 }
+addon.DEFAULTS = DEFAULTS
+
+function addon.Settings()
+    HeartRowDB = HeartRowDB or {}
+    local settings = HeartRowDB
+    for key, value in pairs(DEFAULTS) do
+        if settings[key] == nil then settings[key] = value end
+    end
+    return settings
+end
+
+-- The game's player frame is hidden by parenting it under a hidden frame, not
+-- by Hide(): the game keeps managing it as usual. Its parent is kept to put it
+-- back. It is a secure frame: in a fight the change waits for the fight's end.
+local hiddenParent = CreateFrame("Frame")
+hiddenParent:Hide()
+local originalParent
+local waitingForFightEnd = CreateFrame("Frame")
+
+local function placePlayerFrame()
+    if PlayerFrame:IsForbidden() then return end
+    if InCombatLockdown() then
+        waitingForFightEnd:RegisterEvent("PLAYER_REGEN_ENABLED")
+        return
+    end
+    if not addon.Settings().gamePlayerFrame then
+        if originalParent == nil then originalParent = PlayerFrame:GetParent() end
+        PlayerFrame:SetParent(hiddenParent)
+    elseif originalParent ~= nil then
+        PlayerFrame:SetParent(originalParent)
+        originalParent = nil
+    end
+end
+
+waitingForFightEnd:SetScript("OnEvent", function(self)
+    self:UnregisterEvent("PLAYER_REGEN_ENABLED")
+    local ok, problem = pcall(placePlayerFrame)
+    if not ok then geterrorhandler()(problem) end
+end)
+
+function addon.Refresh()
+    local settings = addon.Settings()
+    placePlayerFrame()
+    addon.ShowHearts(not settings.gamePlayerFrame)
+end
+
+local events = CreateFrame("Frame")
+events:RegisterEvent("ADDON_LOADED")
+events:RegisterEvent("PLAYER_ENTERING_WORLD")
+events:SetScript("OnEvent", function(_, event, loadedName)
+    if event == "ADDON_LOADED" then
+        if loadedName ~= addonName then return end
+        addon.TextSize.Use(addon.Settings())
+        addon.RegisterSettings()
+        return
+    end
+    addon.Refresh()
+    addon.ShowPurse()
+end)
