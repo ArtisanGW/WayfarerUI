@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# In-game check, run in the background with no one at the game:
+#   1. installs Heart Row and DevTools/DevHeartRowProbe
+#   2. reloads; the probe records the hearts, the player frame and the
+#      purse, and takes a screenshot
+#   3. reloads again to save the results, prints them, and removes the probe
+# Usage: tools/ingame_check.sh
+set -u
+repo="$(cd "$(dirname "$0")/.." && pwd)"
+wow="$(cd "$repo/../.." && pwd)"
+game="${DAYLIGHT_GAME:-/var/mnt/Jeux/Jeux - Installations/World of Warcraft/_forever_}"
+addons="$game/Interface/AddOns"
+saved="$game/WTF/Account/129527646#1/SavedVariables"
+probe="$wow/DevTools/DevHeartRowProbe"
+
+newest_shot() { find "$game/Screenshots" -maxdepth 1 -type f -printf '%T@ %p\n' 2>/dev/null | sort -n | tail -1 | cut -d' ' -f2-; }
+
+# Results of an earlier run would pass for this run's.
+rm -f "$saved/DevHeartRowProbe.lua" "$saved/DevHeartRowProbe.lua.bak"
+
+mkdir -p "$addons/HeartRow"
+cp "$repo/HeartRow.toc" "$addons/HeartRow/"
+cp -r "$repo/Code" "$addons/HeartRow/"
+cp -r "$probe" "$addons/"
+
+before="$(newest_shot)"
+"$wow/DevTools/game_reload.sh" --auto --test-next --runner="Heart Row session: hearts screenshot"
+status=$?
+[ "$status" -eq 0 ] || { echo "first reload: exit $status"; exit "$status"; }
+
+for _ in $(seq 1 60); do
+    sleep 2
+    shot="$(newest_shot)"
+    [ -n "$shot" ] && [ "$shot" != "$before" ] && break
+done
+[ "$shot" != "$before" ] && echo "screenshot: $shot" || echo "no new screenshot"
+sleep 3   # the probe marks itself done 2 s after its screenshot
+
+"$wow/DevTools/game_reload.sh" --auto --no-options
+status=$?
+rm -rf "$addons/DevHeartRowProbe"
+[ "$status" -eq 0 ] || { echo "second reload: exit $status"; exit "$status"; }
+
+# The game can finish writing the file a moment after the reload is seen.
+for _ in $(seq 1 15); do
+    grep -q '"done"' "$saved/DevHeartRowProbe.lua" 2>/dev/null && break
+    sleep 1
+done
+echo "== probe results"
+cat "$saved/DevHeartRowProbe.lua"
+echo "== HeartRow saved variables"
+cat "$saved/HeartRow.lua"
+echo "== errors naming HeartRow"
+grep -n -i "heartrow" "$saved/!BugGrabber.lua" | head -20 || true
