@@ -1,7 +1,10 @@
 # Heart Row
 
 A row of hearts for your health with a power bar under it, in place of the
-player frame, and a gold and free bag slots counter at the bottom left.
+player frame, and a gold and free bag slots counter.
+
+Move both in Edit Mode: each shows a blue box to drag while Edit Mode is
+open. Each Edit Mode layout keeps its own positions.
 
 - Each heart is a share of your max health; the last one fills in part.
 - The power bar takes your power type's color (mana, rage, energy).

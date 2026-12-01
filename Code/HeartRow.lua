@@ -3,8 +3,9 @@
 -- Files, in load order:
 --   Code/HeartRow.lua   saved settings, events, hiding the game's player frame
 --   Code/TextSize.lua   the text size slider (DevTools/luaSnippets/TextSize.lua)
---   Code/Hearts.lua     the hearts and the power bar, top left
---   Code/Purse.lua      the gold and free bag slots counter, bottom left
+--   Code/Placement.lua  moving the hearts and the purse in Edit Mode
+--   Code/Hearts.lua     the hearts and the power bar
+--   Code/Purse.lua      the gold and free bag slots counter
 --   Code/Settings.lua   the settings page (Options > AddOns), /hrow
 local addonName, addon = ...
 

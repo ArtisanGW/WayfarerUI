@@ -1,4 +1,4 @@
--- The counter at the bottom left: whole gold, and free bag slots. Its size
+-- The counter (bottom left until moved in Edit Mode): whole gold, and free bag slots. Its size
 -- follows the text size setting.
 local _, addon = ...
 
@@ -33,7 +33,6 @@ function addon.ShowPurse()
         return
     end
     frame = CreateFrame("Frame", "HeartRowPurse", UIParent)
-    frame:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", 16, 16)
     frame:SetSize(160, ICON_SIZE)
     goldText = iconAndText("coin")
     bagText = iconAndText("bag", goldText)
@@ -41,5 +40,6 @@ function addon.ShowPurse()
     frame:RegisterEvent("BAG_UPDATE_DELAYED")
     frame:SetScript("OnEvent", update)
     addon.TextSize.Register(frame)
+    addon.MakeMovable(frame, "purse", "Gold and bags", { "BOTTOMLEFT", "BOTTOMLEFT", 16, 16 })
     update()
 end

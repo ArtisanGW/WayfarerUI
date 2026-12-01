@@ -19,6 +19,11 @@ local function newRegion()
     function region:SetTexture(file) self.texture = file end
     function region:SetText(text) self.text = text end
     function region:SetPoint(...) self.points[#self.points + 1] = { ... } end
+    function region:ClearAllPoints() self.points = {} end
+    function region:GetPoint(index)
+        local point = self.points[index]
+        return point[1], point[2], point[3], point[4], point[5]
+    end
     function region:SetWidth(width) self.width = width end
     function region:SetScale(scale) self.scale = scale end
     function region:SetStatusBarColor(r, g, b, a) self.color = { r, g, b, a } end
@@ -33,12 +38,17 @@ local function newFrame(frameType, parent)
     function frame:RegisterUnitEvent(event) self.events[event] = true end
     function frame:UnregisterEvent(event) self.events[event] = nil end
     function frame:UnregisterAllEvents() self.events = {} end
-    function frame:SetScript(scriptName, handler) if scriptName == "OnEvent" then self.onEvent = handler end end
+    frame.scripts = {}
+    function frame:SetScript(scriptName, handler)
+        self.scripts[scriptName] = handler
+        if scriptName == "OnEvent" then self.onEvent = handler end
+    end
     function frame:Show() self.shown = true end
     function frame:Hide() self.shown = false end
     function frame:GetParent() return self.parent end
     function frame:SetParent(newParent) self.parent = newParent end
     function frame:IsForbidden() return false end
+    function frame:GetFrameLevel() return 2 end
     function frame:SetClipsChildren(clips) self.clipsChildren = clips end
     function frame:GetStatusBarTexture() return self.statusBarTexture end
     function frame:CreateTexture()
@@ -108,6 +118,29 @@ BreakUpLargeNumbers = function(number)
 end
 
 SlashCmdList = {}
+
+-- Edit Mode: the active layout, and the Enter/Exit callbacks.
+harness.layouts = { activeLayout = 1, layouts = { { layoutName = "Modern" }, { layoutName = "Daylight" } } }
+C_EditMode = { GetLayouts = function() return harness.layouts end }
+local editModeCallbacks = {}
+EventRegistry = { RegisterCallback = function(_, event, callback) editModeCallbacks[event] = callback end }
+function harness.editMode(open) editModeCallbacks[open and "EditMode.Enter" or "EditMode.Exit"]() end
+function harness.setLayout(index)
+    harness.layouts.activeLayout = index
+    harness.fire("EDIT_MODE_LAYOUTS_UPDATED")
+end
+-- Dragging a frame's Edit Mode box: where the game leaves it after the drag.
+function harness.drag(frame, point, relativePoint, x, y)
+    local box
+    for _, candidate in ipairs(harness.frames) do
+        if candidate.parent == frame and candidate.scripts.OnDragStart then box = candidate end
+    end
+    box.scripts.OnDragStart(box)
+    frame:ClearAllPoints()
+    frame:SetPoint(point, UIParent, relativePoint, x, y)
+    box.scripts.OnDragStop(box)
+    return box
+end
 
 -- Loads the addon's files in toc order with one shared addon table, then
 -- fires the load events.

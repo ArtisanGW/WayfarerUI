@@ -75,6 +75,22 @@ check(hearts.shown, "the hearts show right away, even in a fight")
 harness.setCombat(false)
 check(PlayerFrame.parent ~= UIParent, "after the fight the player frame is hidden")
 
+-- Edit Mode: boxes show while it is open; a drag is saved for the active layout.
+local box = harness.drag(hearts, "TOPLEFT", "TOPLEFT", 400, -300)
+check(not box.shown, "the move box is hidden outside Edit Mode")
+harness.editMode(true)
+check(box.shown, "Edit Mode shows the move box")
+harness.editMode(false)
+check(not box.shown, "leaving Edit Mode hides the move box")
+local saved = HeartRowDB.positions.Modern.hearts
+check(saved[1] == "TOPLEFT" and saved[3] == 400 and saved[4] == -300, "the dragged position is saved for the layout")
+harness.setLayout(2)
+check(hearts.points[1][4] == 16 and hearts.points[1][5] == -16, "another layout puts the hearts at the default spot")
+harness.setLayout(1)
+check(hearts.points[1][4] == 400 and hearts.points[1][5] == -300, "back to the first layout puts them where they were dragged")
+local purse = HeartRowPurse
+check(purse.points[1][1] == "BOTTOMLEFT" and purse.points[1][4] == 16, "the purse starts at the bottom left")
+
 if failures > 0 then
     print(failures .. " test(s) failed")
     os.exit(1)

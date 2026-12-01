@@ -1,4 +1,4 @@
--- The hearts: one row at the top left, empty hearts under full ones. The full
+-- The hearts: one row (top left until moved in Edit Mode), empty hearts under full ones. The full
 -- row is cut at the right edge of an unseen health StatusBar's fill, so each
 -- heart is a share of max health and fills in part (half hearts and less).
 -- Health and power values can be secret on this client: they go straight to
@@ -66,7 +66,6 @@ end
 
 local function createHearts()
     frame = CreateFrame("Frame", "HeartRowHearts", UIParent)
-    frame:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 16, -16)
 
     -- Only its fill's right edge is used: the fill itself is see-through.
     healthBar = CreateFrame("StatusBar", nil, frame)
@@ -101,6 +100,7 @@ local function createHearts()
         updatePower()
     end)
     addon.LayoutHearts()
+    addon.MakeMovable(frame, "hearts", "Hearts", { "TOPLEFT", "TOPLEFT", 16, -16 })
 end
 
 function addon.ShowHearts(shown)

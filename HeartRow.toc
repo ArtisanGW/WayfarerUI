@@ -10,6 +10,7 @@
 
 Code/HeartRow.lua
 Code/TextSize.lua
+Code/Placement.lua
 Code/Hearts.lua
 Code/Purse.lua
 Code/Settings.lua
