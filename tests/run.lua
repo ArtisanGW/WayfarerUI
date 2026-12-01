@@ -47,11 +47,12 @@ harness.power = harness.secret(100)
 harness.fire("UNIT_POWER_FREQUENT", "player", "MANA")
 check(rawequal(powerBar.value, harness.power), "a power change reaches the bar")
 
--- The power bar takes the color of the power type; a secret type keeps mana blue.
+-- Mana is Guild Wars blue; other power types take the game's color; a secret type counts as mana.
+check(math.abs(powerBar.color[1] - 0.12) < 0.01 and math.abs(powerBar.color[3] - 0.60) < 0.01, "mana is Guild Wars blue")
 harness.setPowerType(Enum.PowerType.Energy, "ENERGY")
 check(powerBar.color[1] == 1 and powerBar.color[2] == 1 and powerBar.color[3] == 0, "energy colors the bar yellow")
 harness.setPowerType(harness.secret(3), harness.secret("ENERGY"))
-check(powerBar.color[3] == 1, "a secret power type colors the bar as mana")
+check(math.abs(powerBar.color[3] - 0.60) < 0.01, "a secret power type colors the bar as mana")
 
 -- Heart count and scale.
 harness.setOption("hearts", 5)

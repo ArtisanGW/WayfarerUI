@@ -8,6 +8,8 @@ local _, addon = ...
 local HEART_SIZE = 32
 local MEDIA = "Interface\\AddOns\\HeartRow\\Code\\Media\\"
 local POWER_HEIGHT = 10
+-- Guild Wars energy blue for mana (1E5E98); other power types keep the game's colors.
+local MANA_COLOR = { r = 0.12, g = 0.37, b = 0.60 }
 
 local frame, healthBar, fullRow, powerBar
 local emptyHearts, fullHearts = {}, {}
@@ -23,8 +25,10 @@ end
 
 local function updatePowerColor()
     local _, powerToken = UnitPowerType("player")
-    local color = PowerBarColor and not isSecret(powerToken) and PowerBarColor[powerToken]
-    color = color or { r = 0, g = 0, b = 1 }
+    local color = MANA_COLOR
+    if not isSecret(powerToken) and powerToken ~= "MANA" and PowerBarColor and PowerBarColor[powerToken] then
+        color = PowerBarColor[powerToken]
+    end
     powerBar:SetStatusBarColor(color.r, color.g, color.b)
 end
 
