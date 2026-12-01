@@ -5,9 +5,12 @@ local _, addon = ...
 
 local movables = {}
 
+-- The layout list of C_EditMode.GetLayouts leaves out the game's preset
+-- layouts while its activeLayout index counts them: the game's own manager
+-- gives the active layout directly.
 local function activeLayoutName()
-    local layoutInfo = C_EditMode and C_EditMode.GetLayouts and C_EditMode.GetLayouts()
-    local layout = layoutInfo and layoutInfo.layouts and layoutInfo.layouts[layoutInfo.activeLayout]
+    local layout = EditModeManagerFrame and EditModeManagerFrame.GetActiveLayoutInfo
+        and EditModeManagerFrame:GetActiveLayoutInfo()
     return layout and layout.layoutName or "default"
 end
 
@@ -15,6 +18,12 @@ local function savedPositions()
     local settings = addon.Settings()
     settings.positions = settings.positions or {}
     local layoutName = activeLayoutName()
+    -- Positions saved before the layout name could be read belong to the
+    -- layout in use: they move to it once.
+    if layoutName ~= "default" and settings.positions[layoutName] == nil and settings.positions.default then
+        settings.positions[layoutName] = settings.positions.default
+        settings.positions.default = nil
+    end
     settings.positions[layoutName] = settings.positions[layoutName] or {}
     return settings.positions[layoutName]
 end

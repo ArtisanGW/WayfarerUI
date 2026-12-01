@@ -120,13 +120,15 @@ end
 SlashCmdList = {}
 
 -- Edit Mode: the active layout, and the Enter/Exit callbacks.
-harness.layouts = { activeLayout = 1, layouts = { { layoutName = "Modern" }, { layoutName = "Daylight" } } }
-C_EditMode = { GetLayouts = function() return harness.layouts end }
+harness.layoutName = "Artisan Wide"
+EditModeManagerFrame = newFrame("Frame", UIParent)
+EditModeManagerFrame.shown = false
+function EditModeManagerFrame:GetActiveLayoutInfo() return { layoutName = harness.layoutName } end
 local editModeCallbacks = {}
 EventRegistry = { RegisterCallback = function(_, event, callback) editModeCallbacks[event] = callback end }
 function harness.editMode(open) editModeCallbacks[open and "EditMode.Enter" or "EditMode.Exit"]() end
-function harness.setLayout(index)
-    harness.layouts.activeLayout = index
+function harness.setLayout(layoutName)
+    harness.layoutName = layoutName
     harness.fire("EDIT_MODE_LAYOUTS_UPDATED")
 end
 -- Dragging a frame's Edit Mode box: where the game leaves it after the drag.

@@ -7,6 +7,8 @@ local function check(condition, message)
 end
 
 harness.money, harness.freeSlots = 12345678, 17
+-- Saved by an earlier build that couldn't read the layout name.
+HeartRowDB = { positions = { default = { purse = { "LEFT", "LEFT", 360, -82 } } } }
 harness.load()
 
 -- Defaults.
@@ -91,14 +93,18 @@ harness.editMode(true)
 check(box.shown, "Edit Mode shows the move box")
 harness.editMode(false)
 check(not box.shown, "leaving Edit Mode hides the move box")
-local saved = HeartRowDB.positions.Modern.hearts
+local saved = HeartRowDB.positions["Artisan Wide"].hearts
 check(saved[1] == "TOPLEFT" and saved[3] == 400 and saved[4] == -300, "the dragged position is saved for the layout")
-harness.setLayout(2)
+harness.setLayout("Artisan Gamepad")
 check(hearts.points[1][4] == 16 and hearts.points[1][5] == -16, "another layout puts the hearts at the default spot")
-harness.setLayout(1)
+harness.setLayout("Artisan Wide")
 check(hearts.points[1][4] == 400 and hearts.points[1][5] == -300, "back to the first layout puts them where they were dragged")
-local purse = HeartRowPurse
-check(purse.points[1][1] == "BOTTOMLEFT" and purse.points[1][4] == 16, "the purse starts at the bottom left")
+check(HeartRowDB.positions.default == nil and HeartRowDB.positions["Artisan Wide"].purse[3] == 360,
+    "positions saved under default move to the layout in use")
+check(HeartRowPurse.points[1][1] == "LEFT" and HeartRowPurse.points[1][4] == 360, "the moved purse keeps its spot")
+harness.setLayout("Artisan Gamepad")
+check(HeartRowPurse.points[1][1] == "BOTTOMLEFT" and HeartRowPurse.points[1][4] == 16,
+    "a layout with no saved spot puts the purse at the bottom left")
 
 if failures > 0 then
     print(failures .. " test(s) failed")
