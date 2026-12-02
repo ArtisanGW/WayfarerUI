@@ -22,6 +22,7 @@ check(HeartsAndRupeesDB.gamePlayerFrame == false and HeartsAndRupeesDB.hearts ==
 local hearts = harness.hearts()
 check(PlayerFrame.parent ~= UIParent and PlayerFrame.parent.shown == false, "the player frame is under a hidden frame")
 check(hearts and hearts.shown, "the hearts show")
+check(hearts.strata == "HIGH", "the hearts draw in front of MEDIUM windows")
 check(harness.shownTextures(hearts, "heart-empty") == 10, "10 empty hearts")
 check(harness.shownTextures(harness.fullRow(), "heart-full") == 10, "10 full hearts")
 -- The game finds a PNG only by its full name: with no extension it looks for .blp/.tga.

@@ -130,6 +130,8 @@ end
 
 local function createHearts()
     heartsFrame = CreateFrame("Frame", "HeartsAndRupeesHearts", UIParent)
+    -- above MEDIUM windows (bags, other addons' panels): your health stays in front
+    heartsFrame:SetFrameStrata("HIGH")
 
     healthBar, fullRow = addon.CreateCutRow(heartsFrame, HEART_SIZE)
     healthBar:SetPoint("TOPLEFT")

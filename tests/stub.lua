@@ -61,6 +61,7 @@ local function newFrame(frameType, parent)
     function frame:GetParent() return self.parent end
     function frame:SetParent(newParent) self.parent = newParent end
     function frame:IsForbidden() return false end
+    function frame:SetFrameStrata(strata) self.strata = strata end
     function frame:GetFrameLevel() return 2 end
     function frame:IsShown() return self.shown end
     function frame:IsVisible() return self.shown end
