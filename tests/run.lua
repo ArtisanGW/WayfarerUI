@@ -255,6 +255,70 @@ harness.setLayout("Artisan Gamepad")
 check(HeartRowPurse.points[1][1] == "BOTTOMLEFT" and HeartRowPurse.points[1][4] == 16,
     "a layout with no saved spot puts the purse at the bottom left")
 
+-- Snapping, as the game's Edit Mode: our frames (with a key), the game's frames, the grid; 8 px range.
+local snapMove = harness.addon.SnapMove
+local function rectangle(left, bottom, right, top) return { left = left, bottom = bottom, right = right, top = top } end
+local dropped = rectangle(100, 100, 200, 150)
+local moveX, moveY, stuckTo = snapMove(dropped, { { rectangle = rectangle(205, 100, 305, 150), key = "hearts" } })
+check(moveX == 5 and moveY == 0 and stuckTo == "hearts", "dropped 5 px left of our frame: it snaps edge to edge and sticks")
+moveX, moveY, stuckTo = snapMove(dropped, { { rectangle = rectangle(103, 154, 203, 200), key = "hearts" } })
+check(moveX == 3 and moveY == 4 and stuckTo == "hearts", "dropped just under our frame: lined up, edge to edge, stuck")
+moveX, moveY, stuckTo = snapMove(dropped, { { rectangle = rectangle(230, 100, 330, 150), key = "hearts" } })
+check(moveX == 0 and moveY == 0 and stuckTo == nil, "30 px away: no snap")
+moveX, moveY, stuckTo = snapMove(dropped, { { rectangle = rectangle(206, 100, 300, 150) } })
+check(moveX == 6 and stuckTo == nil, "a game frame: snaps, never sticks")
+moveX, moveY, stuckTo = snapMove(dropped, { { rectangle = rectangle(102, 300, 202, 350), key = "hearts" } })
+check(moveX == 0 and moveY == 0, "far above: no left edge line-up")
+moveX, moveY = snapMove(rectangle(96, 100, 196, 150), {}, { xs = { 0, 100 }, ys = { 97 } })
+check(moveX == 4 and moveY == -3, "the grid: edges snap to its lines")
+
+-- Selecting a box and the arrow keys: 1 px, 10 with Shift; other keys go on to the game.
+harness.editMode(true)
+local heartsBox, purseBox = box, nil
+for _, candidate in ipairs(harness.frames) do
+    if candidate.parent == HeartRowPurse and candidate.scripts.OnDragStart then purseBox = candidate end
+end
+heartsBox.scripts.OnMouseDown(heartsBox)
+check(heartsBox.keyboard and not purseBox.keyboard, "a click selects a box: it takes the arrow keys")
+local startX = hearts.points[1][4]
+heartsBox.scripts.OnKeyDown(heartsBox, "RIGHT")
+check(hearts.points[#hearts.points][4] == startX + 1 and heartsBox.propagate == false, "right arrow: 1 px")
+harness.shift = true
+heartsBox.scripts.OnKeyDown(heartsBox, "UP")
+harness.shift = false
+local position = HeartRowDB.positions["Artisan Gamepad"].hearts
+check(position[3] == startX + 1 and position[4] == hearts.points[#hearts.points][5] and position[4] == -16 + 10,
+    "Shift+up: 10 px, saved")
+heartsBox.scripts.OnKeyDown(heartsBox, "M")
+check(heartsBox.propagate == true, "other keys go on to the game")
+purseBox.scripts.OnMouseDown(purseBox)
+check(purseBox.keyboard and not heartsBox.keyboard, "selecting the other box unselects the first")
+EditModeManagerFrame:SelectSystem()
+check(not purseBox.keyboard, "selecting a game frame unselects ours")
+
+-- Dropped against the hearts, the purse sticks to them; dragged away, it comes loose.
+hearts.rect = { 400, 700, 320, 50 }
+HeartRowPurse.rect = { 403, 655, 160, 40 }
+harness.drag(HeartRowPurse, "TOPLEFT", "TOPLEFT", 0, 0)
+local pursePosition = HeartRowDB.positions["Artisan Gamepad"].purse
+check(pursePosition[5] == "hearts" and HeartRowPurse.points[1][2] == hearts
+    and HeartRowPurse.points[1][4] == 0 and HeartRowPurse.points[1][5] == -50,
+    "dropped under the hearts: the purse sticks to them, lined up")
+harness.setLayout("Artisan Wide")
+harness.setLayout("Artisan Gamepad")
+check(HeartRowPurse.points[1][2] == hearts, "the purse stays stuck to the hearts after a layout change")
+HeartRowPurse.rect = { 900, 300, 160, 40 }
+harness.drag(HeartRowPurse, "TOPLEFT", "TOPLEFT", 0, 0)
+check(HeartRowDB.positions["Artisan Gamepad"].purse[5] == nil and HeartRowPurse.points[1][2] == UIParent,
+    "dragged away: the purse comes loose")
+harness.snap = false
+HeartRowPurse.rect = { 403, 655, 160, 40 }
+harness.drag(HeartRowPurse, "TOPLEFT", "TOPLEFT", 0, 0)
+check(HeartRowDB.positions["Artisan Gamepad"].purse[5] == nil, "the game's Snap off: no snapping, no sticking")
+harness.snap = true
+harness.editMode(false)
+check(not heartsBox.keyboard and not purseBox.keyboard, "leaving Edit Mode unselects")
+
 if failures > 0 then
     print(failures .. " test(s) failed")
     os.exit(1)

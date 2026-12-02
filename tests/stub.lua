@@ -45,7 +45,7 @@ local function newFrame(frameType, parent)
     function frame:RegisterUnitEvent(event) self.events[event] = true end
     function frame:UnregisterEvent(event) self.events[event] = nil end
     function frame:UnregisterAllEvents() self.events = {} end
-    frame.scripts = {}
+    frame.scripts, frame.keyboard = {}, false
     function frame:SetScript(scriptName, handler)
         self.scripts[scriptName] = handler
         if scriptName == "OnEvent" then self.onEvent = handler end
@@ -56,6 +56,16 @@ local function newFrame(frameType, parent)
     function frame:SetParent(newParent) self.parent = newParent end
     function frame:IsForbidden() return false end
     function frame:GetFrameLevel() return 2 end
+    function frame:IsShown() return self.shown end
+    -- rect: { left, bottom, width, height }, set by a test; nil: not on screen yet.
+    function frame:GetRect()
+        local rect = rawget(self, "rect")
+        if rect then return rect[1], rect[2], rect[3], rect[4] end
+    end
+    function frame:GetEffectiveScale() return rawget(self, "effectiveScale") or 1 end
+    function frame:GetSize() return self.width, self.height end
+    function frame:EnableKeyboard(enabled) self.keyboard = enabled end
+    function frame:SetPropagateKeyboardInput(propagate) self.propagate = propagate end
     function frame:SetClipsChildren(clips) self.clipsChildren = clips end
     function frame:GetStatusBarTexture() return self.statusBarTexture end
     function frame:CreateTexture()
@@ -86,6 +96,17 @@ function harness.fire(event, ...)
 end
 
 UIParent = newFrame("Frame")
+UIParent.width, UIParent.height = 1920, 1200
+harness.shift = false
+IsShiftKeyDown = function() return harness.shift end
+hooksecurefunc = function(object, name, hook)
+    local original = object[name]
+    object[name] = function(...)
+        local results = { original(...) }
+        hook(...)
+        return unpack(results)
+    end
+end
 PlayerFrame = newFrame("Button", UIParent)
 
 local inCombat = false
@@ -141,6 +162,13 @@ harness.layoutName = "Artisan Wide"
 EditModeManagerFrame = newFrame("Frame", UIParent)
 EditModeManagerFrame.shown = false
 function EditModeManagerFrame:GetActiveLayoutInfo() return { layoutName = harness.layoutName } end
+harness.snap = true
+function EditModeManagerFrame:IsSnapEnabled() return harness.snap end
+function EditModeManagerFrame:SelectSystem() end
+EditModeManagerFrame.Grid = newFrame("Frame", EditModeManagerFrame)
+EditModeManagerFrame.Grid.shown, EditModeManagerFrame.Grid.gridSpacing = false, 100
+EditModeManagerFrame.registeredSystemFrames = {}
+EditModeMagnetismManager = { magnetismRange = 8 }
 local editModeCallbacks = {}
 EventRegistry = { RegisterCallback = function(_, event, callback) editModeCallbacks[event] = callback end }
 function harness.editMode(open) editModeCallbacks[open and "EditMode.Enter" or "EditMode.Exit"]() end

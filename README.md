@@ -4,7 +4,11 @@ A row of hearts for your health with rupees for your power under it, in
 place of the player frame, and a gold and free bag slots counter.
 
 Move both in Edit Mode: each shows a blue box to drag while Edit Mode is
-open. Each Edit Mode layout keeps its own positions.
+open. Like the game's frames, a click selects it and the arrow keys move it
+1 px (Shift: 10); with the game's Snap option on, it snaps to the screen, the
+game's frames, the other box and the grid. The purse dropped against the
+hearts sticks to them and moves with them until dragged away. Each Edit Mode
+layout keeps its own positions.
 
 - Each heart is a share of your max health; the last one fills in part.
 - Your power shows as a row of rupees, each an equal share of it, or as one
