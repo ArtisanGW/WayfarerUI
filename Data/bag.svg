@@ -1,29 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs>
-    <path id="body" d="M23 24 C13 30 7 38 7 47 C7 56 17 60 32 60 C47 60 57 56 57 47 C57 38 51 30 41 24 Z"/>
-    <path id="ruffle" d="M24 25 C21 20 16 14 15 7 C18 5 20 8 22 5 C24 3 26 7 28 4 C30 2 31 6 33 4 C35 2 36 6 38 4 C40 6 42 3 44 5 C46 7 47 4 49 7 C48 14 43 20 40 25 Z"/>
-    <clipPath id="bodyClip"><use href="#body"/></clipPath>
-    <clipPath id="ruffleClip"><use href="#ruffle"/></clipPath>
+    <clipPath id="body">
+      <path d="M24 18 C18 26 12 34 12 42 C12 51 20 56 32 56 C44 56 52 51 52 42 C52 34 46 26 40 18 Z"/>
+    </clipPath>
   </defs>
-
-  <use href="#body" fill="#D9894F"/>
-  <g clip-path="url(#bodyClip)">
-    <path d="M41 25 C50 31 57 38 57 47 C57 55 47 59 32 59 C44 55 50 50 50 43 C50 36 45 30 37 25 Z" fill="#B86B38"/>
-    <path d="M14 42 C14 36 18 32 22 29" fill="none" stroke="#EBA672" stroke-width="3.5" stroke-linecap="round"/>
-    <rect x="0" y="48" width="64" height="16" fill="#F6D98B"/>
-    <path d="M0 48 L64 48" stroke="#15202E" stroke-width="2.5"/>
-    <path d="M46 48 C52 48 57 50 60 52 L60 64 L42 64 Z" fill="#D9B65E"/>
-    <path d="M8 51 L12 56 L16 51 L20 56.5 L24 51 L28 57 L32 51 L36 57 L40 51 L44 56.5 L48 51 L52 56 L56 51"
-          fill="none" stroke="#B86B38" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M24 18 C18 26 12 34 12 42 C12 51 20 56 32 56 C44 56 52 51 52 42 C52 34 46 26 40 18 Z" fill="#D9B48F"/>
+  <g clip-path="url(#body)">
+    <path d="M40 18 C46 26 52 34 52 42 C52 51 44 56 32 56 C42 52 46 46 46 40 C46 32 42 25 36 18 Z" fill="#B88E68"/>
+    <path d="M27 24 C24 30 22 34 22 38" fill="none" stroke="#B88E68" stroke-width="3" stroke-linecap="round"/>
+    <path d="M37 24 C40 30 42 34 42 38" fill="none" stroke="#9C7553" stroke-width="3" stroke-linecap="round"/>
+    <path d="M32 25 L32 31" fill="none" stroke="#B88E68" stroke-width="3" stroke-linecap="round"/>
+    <path d="M16 45 C24 49 40 49 48 45" fill="none" stroke="#8A6546" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="3 3.5"/>
+    <path d="M18 38 C18 33 20 30 23 27" fill="none" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="4" stroke-linecap="round"/>
   </g>
-  <use href="#body" fill="none" stroke="#15202E" stroke-width="4" stroke-linejoin="round"/>
-
-  <use href="#ruffle" fill="#D9894F"/>
-  <g clip-path="url(#ruffleClip)">
-    <path d="M38 4 C40 6 42 3 44 5 C46 7 47 4 49 7 C48 14 43 20 40 25 L35 25 C39 19 41 12 38 4 Z" fill="#B86B38"/>
-    <path d="M17 9 C21 8.5 24 9 28 8.5 C32 9 35 8.5 39 8.5 C43 9 45 8.5 48 9"
-          fill="none" stroke="#F6D98B" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="2 2.5"/>
-    <path d="M27 11 L28.5 22 M33 11 L32.5 22" stroke="#B86B38" stroke-width="2" stroke-linecap="round"/>
-  </g>
-  <use href="#ruffle" fill="none" stroke="#15202E" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M24 18 C18 26 12 34 12 42 C12 51 20 56 32 56 C44 56 52 51 52 42 C52 34 46 26 40 18 Z"
+        fill="none" stroke="#15202E" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M22 12 L42 12 L38 19 L26 19 Z" fill="#D9B48F" stroke="#15202E" stroke-width="5" stroke-linejoin="round"/>
 </svg>
