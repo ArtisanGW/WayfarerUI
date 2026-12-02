@@ -80,9 +80,9 @@ local function showBoxes(shown)
     for _, movable in ipairs(movables) do movable.box:SetShown(shown) end
 end
 
-local events = CreateFrame("Frame")
-events:RegisterEvent("EDIT_MODE_LAYOUTS_UPDATED")
-events:SetScript("OnEvent", placeAll)
+local eventFrame = CreateFrame("Frame")
+eventFrame:RegisterEvent("EDIT_MODE_LAYOUTS_UPDATED")
+eventFrame:SetScript("OnEvent", placeAll)
 if EventRegistry then
     EventRegistry:RegisterCallback("EditMode.Enter", function() showBoxes(true) end, addon)
     EventRegistry:RegisterCallback("EditMode.Exit", function() showBoxes(false) end, addon)
