@@ -120,29 +120,41 @@ check(harness.shownTextures(hearts, "heart-empty") == 12, "12 hearts after the s
 harness.setOption("scale", 1.5)
 check(hearts.scale == 1.5, "scale reaches the hearts")
 
--- Purse: money in its largest coin and free slots, updated on the game's events.
+-- Purse: money and free slots, updated on the game's events.
 local purse = HeartRowPurse
-local function purseShows(text, coin)
-    return purse.fontStrings[1].text == text and #harness.texturesNamed(purse, coin) == 1
+local bagIcon = harness.texturesNamed(purse, "bag")[1]
+-- firstText with firstCoin, then secondText with the silver coin (nil: no second coin).
+local function purseShows(firstText, firstCoin, secondText)
+    local first, second = purse.fontStrings[1], purse.fontStrings[2]
+    if first.text ~= firstText or harness.shownTextures(purse, firstCoin) ~= 1 then return false end
+    if secondText then
+        return second.shown and second.text == secondText and harness.shownTextures(purse, "coin-silver") == 1
+            and bagIcon.points[1][2] == second
+    end
+    return not second.shown and bagIcon.points[1][2] == first
 end
-check(purseShows("1,234", "coin-gold") and purse.fontStrings[2].text == 17, "the purse shows whole gold and free slots")
+check(purseShows("1,234", "coin-gold", "56") and purse.fontStrings[3].text == 17,
+    "the purse shows gold, silver and free slots")
 harness.money, harness.freeSlots = 25000, 3
 harness.fire("PLAYER_MONEY")
-check(purseShows("250", "coin-silver"), "money changes reach the purse; under 10 gold it shows whole silver")
-harness.money = 100000
+check(purseShows("2", "coin-gold", "50"), "money changes reach the purse")
+harness.money = 10000
 harness.fire("PLAYER_MONEY")
-check(purseShows("10", "coin-gold"), "from 10 gold, the purse shows whole gold")
-harness.money = 999
+check(purseShows("1", "coin-gold", "0"), "from 1 gold, the purse shows gold and silver")
+harness.money = 9999
 harness.fire("PLAYER_MONEY")
-check(purseShows("999", "coin-copper"), "under 10 silver, the purse shows copper")
+check(purseShows("99", "coin-silver"), "under 1 gold, the purse shows whole silver only")
 harness.money = 1000
 harness.fire("PLAYER_MONEY")
 check(purseShows("10", "coin-silver"), "from 10 silver, the purse shows whole silver")
+harness.money = 999
+harness.fire("PLAYER_MONEY")
+check(purseShows("999", "coin-copper"), "under 10 silver, the purse shows copper")
 harness.money = 0
 harness.fire("PLAYER_MONEY")
 check(purseShows("0", "coin-copper"), "no money shows 0 copper")
 harness.fire("BAG_UPDATE_DELAYED")
-check(purse.fontStrings[2].text == 3, "bag changes reach the purse")
+check(purse.fontStrings[3].text == 3, "bag changes reach the purse")
 check(purse.scale == 1, "the purse is drawn at the picked text size")
 
 -- Game player frame on: the frame comes back, the hearts go.
