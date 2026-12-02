@@ -26,14 +26,4 @@
     <path d="M27 11 L28.5 22 M33 11 L32.5 22" stroke="#B86B38" stroke-width="2" stroke-linecap="round"/>
   </g>
   <use href="#ruffle" fill="none" stroke="#15202E" stroke-width="4" stroke-linejoin="round"/>
-
-  <path d="M21 25 C26 27 38 27 43 25" fill="none" stroke="#15202E" stroke-width="7" stroke-linecap="round"/>
-  <path d="M21 25 C26 27 38 27 43 25" fill="none" stroke="#9B7BD9" stroke-width="3.5" stroke-linecap="round"/>
-  <path d="M42 26 C46 29 47 34 45 39 M43 26 C48 28 51 32 51 36" fill="none" stroke="#15202E" stroke-width="6" stroke-linecap="round"/>
-  <path d="M42 26 C46 29 47 34 45 39 M43 26 C48 28 51 32 51 36" fill="none" stroke="#9B7BD9" stroke-width="2.8" stroke-linecap="round"/>
-
-  <path d="M30 29 L37 33.5 L37 44.5 L30 49 L23 44.5 L23 33.5 Z" fill="#C9D1DA" stroke="#15202E" stroke-width="2.5" stroke-linejoin="round"/>
-  <path d="M30 32.5 L34.2 35.2 L34.2 42.8 L30 45.5 L25.8 42.8 L25.8 35.2 Z" fill="#E4BB42"/>
-  <path d="M30 32.5 L34.2 35.2 L34.2 42.8 L30 45.5 Z" fill="#C49F2E"/>
-  <path d="M27.8 36 L27.8 40.5" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="1.6" stroke-linecap="round"/>
 </svg>

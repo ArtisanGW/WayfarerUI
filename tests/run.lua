@@ -14,7 +14,8 @@ harness.load()
 -- Defaults.
 check(HeartsAndRupeesDB.gamePlayerFrame == false and HeartsAndRupeesDB.hearts == 10 and HeartsAndRupeesDB.scale == 1
     and HeartsAndRupeesDB.textSize == 12 and HeartsAndRupeesDB.rupeeBar == false and HeartsAndRupeesDB.rupees == 5
-    and HeartsAndRupeesDB.uprightRupees == false and HeartsAndRupeesDB.coinIconsFirst == false and HeartsAndRupeesDB.bagIconLast == false and HeartsAndRupeesDB.goldShade == 1,
+    and HeartsAndRupeesDB.uprightRupees == false and HeartsAndRupeesDB.coinIconsFirst == false and HeartsAndRupeesDB.bagIconLast == false and HeartsAndRupeesDB.goldShade == 1
+    and HeartsAndRupeesDB.cordColor == 1,
     "defaults: hearts on, 10 hearts, 5 rupees on their side, scale 100%, text 12")
 
 -- The game's player frame goes under a hidden frame; the hearts show.
@@ -284,6 +285,14 @@ check(after(purse.fontStrings[3], purse.fontStrings[2]) and after(purse.textures
     "Bag icon last: the bag after its number")
 harness.setOption("coinIconsFirst", false)
 harness.setOption("bagIconLast", false)
+local cord = purse.textures[4]
+check(cord.texture:find("bag-cord.png", 1, true) and cord.vertexColor[1] == 0.56 and cord.vertexColor[3] == 0.72,
+    "the bag cord is purple by default")
+harness.setOption("cordColor", 2)
+check(cord.vertexColor[1] == 0.82 and cord.vertexColor[2] == 0.10, "Cord color 2: red")
+harness.setOption("cordColor", 9)
+check(cord.vertexColor[1] == 0.56, "an unknown cord color shows purple")
+harness.setOption("cordColor", 1)
 check(purse.scale == 1, "the purse is drawn at the picked text size")
 
 -- Game player frame on: the frame comes back, the hearts go.

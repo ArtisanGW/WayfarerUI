@@ -56,6 +56,8 @@ function addon.RegisterSettings()
         addon.ShowPurse)
     addCheckbox(category, "bagIconLast", "Bag icon last", "Puts the bag after the free slots number. Off: before it.",
         addon.ShowPurse)
+    addSlider(category, "cordColor", "Cord color", "The color of the bag cord.", 1, #addon.CORD_COLORS, 1,
+        function(value) return addon.CORD_COLORS[value].name end, addon.ShowPurse)
 
 end
 

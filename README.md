@@ -29,6 +29,7 @@ layout keeps its own positions.
   - Interact prompt: with the controller, next to what you can interact with, the button to press and what it does (X Talk, X Loot)
   - Coin icons first: each coin before its number (off: after it)
   - Bag icon last: the bag after the free slots number (off: before it)
+  - Cord color: the bag cord in Guild Wars colors: purple, red, blue, gold or green
 
 ## Your own art
 
@@ -40,6 +41,7 @@ The art is in `Code/Media/` (64x64 PNG with alpha):
 - the same four rupee files ending in `-energy`: energy (gold); `-energy-amber` and
   `-energy-pale` for the other gold shades, as `coin-gold-amber.png` and `coin-gold-pale.png`
 - `coin-gold.png`, `coin-silver.png`, `coin-copper.png`, `bag.png`
+- `bag-cord.png`: the cord over the bag, white (the game tints it to the Cord color)
 
 Replace any of them with your own file of the same name. New or changed
 image files show only after a full game restart, not a `/reload`.

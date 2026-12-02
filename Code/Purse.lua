@@ -1,7 +1,8 @@
 -- The counter (bottom left until moved in Edit Mode): your money in its two largest coins (gold
 -- and silver; under 1 gold, silver and copper; under 1 silver, copper), and free bag slots. Each
 -- number reads before its coin and after the bag icon; two settings swap those sides. Numbers are
--- 14 with an outline, to read over any ground. Its size follows the text size setting.
+-- 14 with an outline, to read over any ground. Its size follows the text size setting. The bag
+-- cord is its own white texture over the bag, tinted to the Cord color setting.
 local _, addon = ...
 
 local MEDIA = "Interface\\AddOns\\HeartsAndRupees\\Code\\Media\\"
@@ -69,6 +70,8 @@ local function updateCounts()
             table.insert(row, { slot = slot, gap = COIN_GAP, iconFirst = settings.coinIconsFirst })
         end
     end
+    local cord = addon.CORD_COLORS[settings.cordColor] or addon.CORD_COLORS[1]
+    bagSlot.cord:SetVertexColor(unpack(cord.color))
     bagSlot.text:SetText(C_Container.CalculateTotalNumberOfFreeBagSlots())
     table.insert(row, { slot = bagSlot, gap = BAG_GAP, iconFirst = not settings.bagIconLast })
     placeInRow(row)
@@ -83,6 +86,9 @@ function addon.ShowPurse()
     purseFrame:SetSize(160, ICON_SIZE)
     moneySlots = { iconAndText("coin-gold"), iconAndText("coin-silver") }
     bagSlot = iconAndText("bag")
+    bagSlot.cord = purseFrame:CreateTexture(nil, "OVERLAY")
+    bagSlot.cord:SetTexture(MEDIA .. "bag-cord.png")
+    bagSlot.cord:SetAllPoints(bagSlot.icon)
     purseFrame:RegisterEvent("PLAYER_MONEY")
     purseFrame:RegisterEvent("BAG_UPDATE_DELAYED")
     purseFrame:SetScript("OnEvent", updateCounts)

@@ -14,7 +14,7 @@ local addonName, addon = ...
 local DEFAULTS = {
     gamePlayerFrame = false, hearts = 10, rupeeBar = false, rupees = 5, uprightRupees = false,
     scale = 1, textSize = 12, coinIconsFirst = false, bagIconLast = false, goldShade = 1,
-    interactPrompt = false,
+    interactPrompt = false, cordColor = 1,
 }
 addon.DEFAULTS = DEFAULTS
 addon.MOST_RUPEES = 5
@@ -23,6 +23,15 @@ addon.GOLD_SHADES = {
     { name = "Warm gold", suffix = "" },
     { name = "Amber", suffix = "-amber" },
     { name = "Pale gold", suffix = "-pale" },
+}
+
+-- The bag cord colors (the Cord color slider), from Guild Wars' bars: they tint the white bag-cord.png.
+addon.CORD_COLORS = {
+    { name = "Purple", color = { 0.56, 0.36, 0.72 } }, -- 8e5bb8
+    { name = "Red", color = { 0.82, 0.10, 0.10 } }, -- d11919
+    { name = "Blue", color = { 0.23, 0.47, 0.71 } }, -- 3a78b4
+    { name = "Gold", color = { 0.77, 0.55, 0.09 } }, -- c48d18
+    { name = "Green", color = { 0.37, 0.54, 0.31 } }, -- 5e8a4f
 }
 
 function addon.GoldShadeSuffix()

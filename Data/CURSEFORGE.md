@@ -22,3 +22,4 @@ Settings (Options > AddOns > Interface > Hearts & Rupees, or /hrup):
 - Interact prompt
 - Coin icons first
 - Bag icon last
+- Cord color
