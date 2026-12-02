@@ -85,6 +85,8 @@ function addon.ShowPurse()
         return
     end
     purseFrame = CreateFrame("Frame", "HeartsAndRupeesPurse", UIParent)
+    -- below MEDIUM windows: a window opened over the purse covers it
+    purseFrame:SetFrameStrata("LOW")
     purseFrame:SetSize(160, ICON_SIZE)
     moneySlots = { iconAndText("coin-gold"), iconAndText("coin-silver") }
     bagSlot = iconAndText("bag")
