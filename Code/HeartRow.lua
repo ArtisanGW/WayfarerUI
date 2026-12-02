@@ -12,7 +12,7 @@ local addonName, addon = ...
 
 local DEFAULTS = {
     gamePlayerFrame = false, hearts = 10, rupeeBar = false, rupees = 5, uprightRupees = false,
-    scale = 1, textSize = 12,
+    scale = 1, textSize = 12, coinIconsFirst = false, bagIconLast = false,
 }
 addon.DEFAULTS = DEFAULTS
 

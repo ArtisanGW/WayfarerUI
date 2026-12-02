@@ -219,6 +219,7 @@ function harness.setOption(key, value)
     HeartRowDB[key] = value
     harness.addon.Refresh()
     harness.addon.LayoutHearts()
+    harness.addon.ShowPurse()
 end
 
 return harness

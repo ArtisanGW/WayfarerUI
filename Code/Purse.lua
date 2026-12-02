@@ -1,26 +1,21 @@
--- The counter (bottom left until moved in Edit Mode): your money (from 1 gold, gold and silver;
--- under 1 gold, whole silver; under 10 silver, copper), and free bag slots. Its size follows the
--- text size setting.
+-- The counter (bottom left until moved in Edit Mode): your money in its two largest coins (gold
+-- and silver; under 1 gold, silver and copper; under 1 silver, copper), and free bag slots. Each
+-- number reads before its coin and after the bag icon; two settings swap those sides. Its size
+-- follows the text size setting.
 local _, addon = ...
 
 local MEDIA = "Interface\\AddOns\\HeartRow\\Code\\Media\\"
 local ICON_SIZE = 24
-local COPPER_SHOWN_UNDER = 10 * COPPER_PER_SILVER
+local ICON_TO_TEXT_GAP, COIN_GAP, BAG_GAP = 4, 6, 12
 
-local purseFrame, moneySlots, bagIcon, bagText
+local purseFrame, moneySlots, bagSlot
 
-local function iconAndText(file, anchor, gap)
+local function iconAndText(file)
     local icon = purseFrame:CreateTexture(nil, "ARTWORK")
     icon:SetTexture(MEDIA .. file .. ".png")
     icon:SetSize(ICON_SIZE, ICON_SIZE)
-    if anchor then
-        icon:SetPoint("LEFT", anchor, "RIGHT", gap, 0)
-    else
-        icon:SetPoint("LEFT")
-    end
     local text = purseFrame:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-    text:SetPoint("LEFT", icon, "RIGHT", 4, 0)
-    return icon, text
+    return { icon = icon, text = text }
 end
 
 -- The coins to show, largest first: { file, count }.
@@ -30,14 +25,37 @@ local function moneyCoins(money)
             { file = "coin-gold", count = math.floor(money / COPPER_PER_GOLD) },
             { file = "coin-silver", count = math.floor(money % COPPER_PER_GOLD / COPPER_PER_SILVER) },
         }
-    elseif money >= COPPER_SHOWN_UNDER then
-        return { { file = "coin-silver", count = math.floor(money / COPPER_PER_SILVER) } }
+    elseif money >= COPPER_PER_SILVER then
+        return {
+            { file = "coin-silver", count = math.floor(money / COPPER_PER_SILVER) },
+            { file = "coin-copper", count = money % COPPER_PER_SILVER },
+        }
     end
     return { { file = "coin-copper", count = money } }
 end
 
+-- Lays the shown slots left to right: { slot, gap (before it), iconFirst }.
+local function placeInRow(row)
+    local previous
+    for _, entry in ipairs(row) do
+        local first, second = entry.slot.text, entry.slot.icon
+        if entry.iconFirst then first, second = second, first end
+        first:ClearAllPoints()
+        if previous then
+            first:SetPoint("LEFT", previous, "RIGHT", entry.gap, 0)
+        else
+            first:SetPoint("LEFT")
+        end
+        second:ClearAllPoints()
+        second:SetPoint("LEFT", first, "RIGHT", ICON_TO_TEXT_GAP, 0)
+        previous = second
+    end
+end
+
 local function updateCounts()
+    local settings = addon.Settings()
     local coins = moneyCoins(GetMoney())
+    local row = {}
     for index, slot in ipairs(moneySlots) do
         local coin = coins[index]
         slot.icon:SetShown(coin ~= nil)
@@ -45,11 +63,12 @@ local function updateCounts()
         if coin then
             slot.icon:SetTexture(MEDIA .. coin.file .. ".png")
             slot.text:SetText(BreakUpLargeNumbers(coin.count))
+            table.insert(row, { slot = slot, gap = COIN_GAP, iconFirst = settings.coinIconsFirst })
         end
     end
-    bagIcon:ClearAllPoints()
-    bagIcon:SetPoint("LEFT", moneySlots[#coins].text, "RIGHT", 12, 0)
-    bagText:SetText(C_Container.CalculateTotalNumberOfFreeBagSlots())
+    bagSlot.text:SetText(C_Container.CalculateTotalNumberOfFreeBagSlots())
+    table.insert(row, { slot = bagSlot, gap = BAG_GAP, iconFirst = not settings.bagIconLast })
+    placeInRow(row)
 end
 
 function addon.ShowPurse()
@@ -59,10 +78,8 @@ function addon.ShowPurse()
     end
     purseFrame = CreateFrame("Frame", "HeartRowPurse", UIParent)
     purseFrame:SetSize(160, ICON_SIZE)
-    local firstIcon, firstText = iconAndText("coin-gold")
-    local secondIcon, secondText = iconAndText("coin-silver", firstText, 6)
-    moneySlots = { { icon = firstIcon, text = firstText }, { icon = secondIcon, text = secondText } }
-    bagIcon, bagText = iconAndText("bag", secondText, 12)
+    moneySlots = { iconAndText("coin-gold"), iconAndText("coin-silver") }
+    bagSlot = iconAndText("bag")
     purseFrame:RegisterEvent("PLAYER_MONEY")
     purseFrame:RegisterEvent("BAG_UPDATE_DELAYED")
     purseFrame:SetScript("OnEvent", updateCounts)

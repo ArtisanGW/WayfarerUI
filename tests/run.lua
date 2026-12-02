@@ -14,7 +14,7 @@ harness.load()
 -- Defaults.
 check(HeartRowDB.gamePlayerFrame == false and HeartRowDB.hearts == 10 and HeartRowDB.scale == 1
     and HeartRowDB.textSize == 12 and HeartRowDB.rupeeBar == false and HeartRowDB.rupees == 5
-    and HeartRowDB.uprightRupees == false,
+    and HeartRowDB.uprightRupees == false and HeartRowDB.coinIconsFirst == false and HeartRowDB.bagIconLast == false,
     "defaults: hearts on, 10 hearts, 5 rupees on their side, scale 100%, text 12")
 
 -- The game's player frame goes under a hidden frame; the hearts show.
@@ -120,41 +120,58 @@ check(harness.shownTextures(hearts, "heart-empty") == 12, "12 hearts after the s
 harness.setOption("scale", 1.5)
 check(hearts.scale == 1.5, "scale reaches the hearts")
 
--- Purse: money and free slots, updated on the game's events.
+-- Purse: money in its two largest coins and free slots, updated on the game's events.
+-- Textures in creation order: first coin, second coin, bag; font strings the same.
 local purse = HeartRowPurse
-local bagIcon = harness.texturesNamed(purse, "bag")[1]
--- firstText with firstCoin, then secondText with the silver coin (nil: no second coin).
-local function purseShows(firstText, firstCoin, secondText)
+local function purseShows(firstText, firstCoin, secondText, secondCoin)
+    local firstIcon, secondIcon = purse.textures[1], purse.textures[2]
     local first, second = purse.fontStrings[1], purse.fontStrings[2]
-    if first.text ~= firstText or harness.shownTextures(purse, firstCoin) ~= 1 then return false end
+    if first.text ~= firstText or not (firstIcon.shown and firstIcon.texture:find(firstCoin, 1, true)) then return false end
     if secondText then
-        return second.shown and second.text == secondText and harness.shownTextures(purse, "coin-silver") == 1
-            and bagIcon.points[1][2] == second
+        return second.shown and second.text == secondText and secondIcon.shown
+            and secondIcon.texture:find(secondCoin, 1, true) ~= nil
     end
-    return not second.shown and bagIcon.points[1][2] == first
+    return not second.shown and not secondIcon.shown
 end
-check(purseShows("1,234", "coin-gold", "56") and purse.fontStrings[3].text == 17,
+-- Is this region anchored right after that one?
+local function after(region, previous) return region.points[1][2] == previous end
+check(purseShows("1,234", "coin-gold", "56", "coin-silver") and purse.fontStrings[3].text == 17,
     "the purse shows gold, silver and free slots")
+check(after(purse.textures[1], purse.fontStrings[1]) and after(purse.fontStrings[2], purse.textures[1])
+    and after(purse.textures[2], purse.fontStrings[2]), "each number reads before its coin")
+check(after(purse.textures[3], purse.textures[2]) and after(purse.fontStrings[3], purse.textures[3]),
+    "the bag icon reads before its number")
 harness.money, harness.freeSlots = 25000, 3
 harness.fire("PLAYER_MONEY")
-check(purseShows("2", "coin-gold", "50"), "money changes reach the purse")
+check(purseShows("2", "coin-gold", "50", "coin-silver"), "money changes reach the purse")
 harness.money = 10000
 harness.fire("PLAYER_MONEY")
-check(purseShows("1", "coin-gold", "0"), "from 1 gold, the purse shows gold and silver")
+check(purseShows("1", "coin-gold", "0", "coin-silver"), "from 1 gold, the purse shows gold and silver")
 harness.money = 9999
 harness.fire("PLAYER_MONEY")
-check(purseShows("99", "coin-silver"), "under 1 gold, the purse shows whole silver only")
-harness.money = 1000
+check(purseShows("99", "coin-silver", "99", "coin-copper"), "under 1 gold, the purse shows silver and copper")
+harness.money = 100
 harness.fire("PLAYER_MONEY")
-check(purseShows("10", "coin-silver"), "from 10 silver, the purse shows whole silver")
-harness.money = 999
+check(purseShows("1", "coin-silver", "0", "coin-copper"), "from 1 silver, the purse shows silver and copper")
+harness.money = 99
 harness.fire("PLAYER_MONEY")
-check(purseShows("999", "coin-copper"), "under 10 silver, the purse shows copper")
+check(purseShows("99", "coin-copper") and after(purse.textures[3], purse.textures[1]),
+    "under 1 silver, the purse shows copper only, the bag right after it")
 harness.money = 0
 harness.fire("PLAYER_MONEY")
 check(purseShows("0", "coin-copper"), "no money shows 0 copper")
 harness.fire("BAG_UPDATE_DELAYED")
 check(purse.fontStrings[3].text == 3, "bag changes reach the purse")
+harness.money = 25000
+harness.setOption("coinIconsFirst", true)
+check(after(purse.fontStrings[1], purse.textures[1]) and after(purse.textures[2], purse.fontStrings[1])
+    and after(purse.fontStrings[2], purse.textures[2]), "Coin icons first: each coin before its number")
+check(after(purse.textures[3], purse.fontStrings[2]), "Coin icons first: the bag follows the last number")
+harness.setOption("bagIconLast", true)
+check(after(purse.fontStrings[3], purse.fontStrings[2]) and after(purse.textures[3], purse.fontStrings[3]),
+    "Bag icon last: the bag after its number")
+harness.setOption("coinIconsFirst", false)
+harness.setOption("bagIconLast", false)
 check(purse.scale == 1, "the purse is drawn at the picked text size")
 
 -- Game player frame on: the frame comes back, the hearts go.

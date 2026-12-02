@@ -13,12 +13,12 @@ local function addSlider(category, key, label, tooltip, minimum, maximum, step, 
     Settings.SetOnValueChangedCallback(variableName, function() addon.LayoutHearts() end)
 end
 
-local function addCheckbox(category, key, label, tooltip)
+local function addCheckbox(category, key, label, tooltip, onChange)
     local variableName = "HeartRow_" .. key
     local setting = Settings.RegisterAddOnSetting(category, variableName, key, addon.Settings(),
         Settings.VarType.Boolean, label, addon.DEFAULTS[key])
     Settings.CreateCheckbox(category, setting, tooltip)
-    Settings.SetOnValueChangedCallback(variableName, function() addon.LayoutHearts() end)
+    Settings.SetOnValueChangedCallback(variableName, onChange or function() addon.LayoutHearts() end)
 end
 
 function addon.RegisterSettings()
@@ -41,6 +41,11 @@ function addon.RegisterSettings()
     addSlider(category, "scale", "Scale", "The size of the hearts.", 0.5, 2, 0.1,
         function(value) return string.format("%d%%", value * 100 + 0.5) end)
     addon.TextSize.AddSlider(category, "HeartRow_textSize", addon.Settings())
+
+    addCheckbox(category, "coinIconsFirst", "Coin icons first", "Puts each coin before its number. Off: after it.",
+        addon.ShowPurse)
+    addCheckbox(category, "bagIconLast", "Bag icon last", "Puts the bag after the free slots number. Off: before it.",
+        addon.ShowPurse)
 
 end
 

@@ -18,6 +18,8 @@ open. Each Edit Mode layout keeps its own positions.
   - Upright rupees: stands the rupees up (off: they lie on their side)
   - Scale: the size of the hearts
   - Text size: the size of the gold and bags counter
+  - Coin icons first: each coin before its number (off: after it)
+  - Bag icon last: the bag after the free slots number (off: before it)
 
 ## Your own art
 

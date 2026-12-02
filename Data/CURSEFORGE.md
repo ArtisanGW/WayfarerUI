@@ -18,3 +18,5 @@ Settings (Options > AddOns > Interface > Heart Row, or /hrow):
 - Upright rupees
 - Scale
 - Text size
+- Coin icons first
+- Bag icon last
