@@ -162,6 +162,11 @@ harness.fire("PLAYER_MONEY")
 check(purseShows("0", "coin-copper"), "no money shows 0 copper")
 harness.fire("BAG_UPDATE_DELAYED")
 check(purse.fontStrings[3].text == 3, "bag changes reach the purse")
+local numbersReadable = true
+for _, text in ipairs(purse.fontStrings) do
+    numbersReadable = numbersReadable and text.fontSize == 14 and text.fontFlags == "OUTLINE"
+end
+check(numbersReadable, "purse numbers are 14 with an outline")
 harness.money = 25000
 harness.setOption("coinIconsFirst", true)
 check(after(purse.fontStrings[1], purse.textures[1]) and after(purse.textures[2], purse.fontStrings[1])

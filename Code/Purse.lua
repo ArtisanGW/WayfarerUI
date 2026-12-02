@@ -1,12 +1,13 @@
 -- The counter (bottom left until moved in Edit Mode): your money in its two largest coins (gold
 -- and silver; under 1 gold, silver and copper; under 1 silver, copper), and free bag slots. Each
--- number reads before its coin and after the bag icon; two settings swap those sides. Its size
--- follows the text size setting.
+-- number reads before its coin and after the bag icon; two settings swap those sides. Numbers are
+-- 14 with an outline, to read over any ground. Its size follows the text size setting.
 local _, addon = ...
 
 local MEDIA = "Interface\\AddOns\\HeartRow\\Code\\Media\\"
 local ICON_SIZE = 24
 local ICON_TO_TEXT_GAP, COIN_GAP, BAG_GAP = 4, 6, 12
+local NUMBER_SIZE = 14
 
 local purseFrame, moneySlots, bagSlot
 
@@ -15,6 +16,7 @@ local function iconAndText(file)
     icon:SetTexture(MEDIA .. file .. ".png")
     icon:SetSize(ICON_SIZE, ICON_SIZE)
     local text = purseFrame:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    text:SetFont(text:GetFont(), NUMBER_SIZE, "OUTLINE")
     return { icon = icon, text = text }
 end
 

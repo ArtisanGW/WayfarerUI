@@ -18,6 +18,8 @@ local function newRegion()
     function region:SetShown(shown) self.shown = shown end
     function region:SetTexture(file) self.texture = file end
     function region:SetText(text) self.text = text end
+    function region:GetFont() return self.fontPath or "Fonts\\FRIZQT__.TTF", self.fontSize or 12, self.fontFlags or "" end
+    function region:SetFont(path, size, flags) self.fontPath, self.fontSize, self.fontFlags = path, size, flags end
     function region:SetPoint(...) self.points[#self.points + 1] = { ... } end
     function region:ClearAllPoints() self.points = {} end
     function region:GetPoint(index)
