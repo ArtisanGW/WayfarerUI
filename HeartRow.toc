@@ -8,6 +8,7 @@
 ## IconTexture: Interface\AddOns\HeartRow\Code\Media\icon-64.png
 ## AddonCompartmentFunc: HeartRow_OnAddonCompartmentClick
 
+Code/SettingsGroup.lua
 Code/HeartRow.lua
 Code/TextSize.lua
 Code/Placement.lua

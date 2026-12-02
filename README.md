@@ -8,7 +8,7 @@ open. Each Edit Mode layout keeps its own positions.
 
 - Each heart is a share of your max health; the last one fills in part.
 - The power bar takes your power type's color (mana, rage, energy).
-- Settings (Options > AddOns > Heart Row, or `/hrow`):
+- Settings (Options > AddOns > Interface > Heart Row, or `/hrow`):
   - Game player frame: shows the game's player frame instead of the hearts
   - Hearts: how many hearts your full health makes (3 to 20)
   - Scale: the size of the hearts

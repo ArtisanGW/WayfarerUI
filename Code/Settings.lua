@@ -1,4 +1,4 @@
--- The settings page (Options > AddOns > Heart Row): a checkbox and sliders,
+-- The settings page (Options > AddOns > Interface > Heart Row): a checkbox and sliders,
 -- so the controller can move through the page. /hrow and the addon
 -- compartment open it.
 local _, addon = ...
@@ -15,7 +15,7 @@ end
 
 function addon.RegisterSettings()
     if not (Settings and Settings.RegisterVerticalLayoutCategory and Settings.RegisterAddOnSetting) then return end
-    local category = Settings.RegisterVerticalLayoutCategory("Heart Row")
+    local category = addon.SettingsGroup.Register("Interface", "Heart Row")
     addon.category = category
 
     local setting = Settings.RegisterAddOnSetting(category, "HeartRow_gamePlayerFrame", "gamePlayerFrame",
@@ -29,7 +29,6 @@ function addon.RegisterSettings()
         function(value) return string.format("%d%%", value * 100 + 0.5) end)
     addon.TextSize.AddSlider(category, "HeartRow_textSize", addon.Settings())
 
-    Settings.RegisterAddOnCategory(category)
 end
 
 local function openSettings()
