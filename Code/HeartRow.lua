@@ -15,6 +15,7 @@ local DEFAULTS = {
     scale = 1, textSize = 12, coinIconsFirst = false, bagIconLast = false,
 }
 addon.DEFAULTS = DEFAULTS
+addon.MOST_RUPEES = 5
 
 function addon.Settings()
     HeartRowDB = HeartRowDB or {}
@@ -22,6 +23,8 @@ function addon.Settings()
     for key, value in pairs(DEFAULTS) do
         if settings[key] == nil then settings[key] = value end
     end
+    -- Earlier builds went up to 10 rupees.
+    settings.rupees = math.min(settings.rupees, addon.MOST_RUPEES)
     return settings
 end
 

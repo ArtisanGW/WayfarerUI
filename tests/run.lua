@@ -75,13 +75,47 @@ check(not desaturated and color[1] == 1 and color[2] == 1 and color[3] == 1, "ma
 harness.setPowerType(Enum.PowerType.Energy, "ENERGY")
 desaturated, color = tinted(fullRupee)
 check(desaturated and color[1] == 1 and color[2] == 1 and color[3] == 0, "energy turns the rupees yellow")
-harness.setOption("rupees", 8)
-desaturated, color = tinted(harness.texturesNamed(rupeeRow, "rupee-full")[8])
-check(desaturated and color[3] == 0, "rupees added later take the energy color too")
-check(harness.shownTextures(rupeeRow, "rupee-full") == 8 and powerBar.width == 8 * 30, "8 rupees after the setting goes to 8")
+desaturated, color = tinted(emptyRupee)
+check(desaturated and color[3] == 0, "energy turns the empty rupees yellow too")
+check(not harness.manaBar().shown, "no mana row for a class without forms")
+harness.setOption("rupees", 3)
+check(harness.shownTextures(rupeeRow, "rupee-full") == 3 and harness.shownTextures(powerBar, "rupee-empty") == 3,
+    "3 rupees after the setting goes to 3, the extra ones hidden")
 harness.setOption("rupees", 5)
-check(harness.shownTextures(rupeeRow, "rupee-full") == 5 and harness.shownTextures(powerBar, "rupee-empty") == 5,
-    "back to 5 rupees, the extra ones hidden")
+desaturated, color = tinted(harness.texturesNamed(rupeeRow, "rupee-full")[5])
+check(desaturated and color[3] == 0 and harness.shownTextures(rupeeRow, "rupee-full") == 5,
+    "back to 5 rupees, in the energy color")
+harness.setOption("rupees", 10)
+check(HeartRowDB.rupees == 5 and harness.shownTextures(rupeeRow, "rupee-full") == 5,
+    "10 rupees saved by an earlier build come back as 5")
+
+-- A druid in cat form: mana keeps its place, energy lines up with the hearts' end.
+harness.class = "DRUID"
+harness.setPowerType(Enum.PowerType.Mana, "MANA")
+harness.setPowerType(Enum.PowerType.Energy, "ENERGY")
+local manaBar = harness.manaBar()
+check(manaBar.shown and manaBar.points[1][4] == 4 and powerBar.points[1][4] == 4 + 10 * 32 - 8 - 5 * 30,
+    "mana rupees at their place, energy rupees ending with the hearts")
+check(rawequal(manaBar.value, harness.mana) and rawequal(manaBar.maximum, harness.maxMana),
+    "the mana row gets the secret mana values")
+harness.mana = harness.secret(50)
+harness.fire("UNIT_POWER_FREQUENT", "player", "MANA")
+check(rawequal(manaBar.value, harness.mana), "a mana change reaches the mana row")
+local manaRupee = harness.texturesNamed(manaBar, "rupee-empty")[1]
+check(manaRupee and not manaRupee.desaturated and harness.shownTextures(manaBar, "rupee-empty") == 5,
+    "the mana row stays blue")
+harness.setOption("hearts", 5)
+check(powerBar.points[1][4] == 4 + 5 * 30 + 12, "short hearts: energy comes right after mana")
+harness.setOption("hearts", 10)
+harness.setOption("rupeeBar", true)
+local halfBar = (10 * 32 - 8 - 12) / 2
+check(manaBar.width == halfBar and powerBar.width == halfBar and powerBar.points[1][4] == 4 + halfBar + 12,
+    "rupee bars: half the hearts each")
+harness.setOption("rupeeBar", false)
+harness.setPowerType(Enum.PowerType.Mana, "MANA")
+check(not manaBar.shown and powerBar.points[1][4] == 4, "back to mana: one row at its place")
+harness.class = "PRIEST"
+harness.setPowerType(Enum.PowerType.Energy, "ENERGY")
 harness.setPowerType(harness.secret(3), harness.secret("ENERGY"))
 desaturated, color = tinted(fullRupee)
 check(not desaturated and color[3] == 1, "a secret power type shows blue rupees")

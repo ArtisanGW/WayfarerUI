@@ -109,8 +109,17 @@ harness.health, harness.maxHealth = harness.secret(800), harness.secret(1000)
 UnitHealth = function() return harness.health end
 UnitHealthMax = function() return harness.maxHealth end
 harness.power, harness.maxPower = harness.secret(300), harness.secret(500)
-UnitPower = function() return harness.power end
-UnitPowerMax = function() return harness.maxPower end
+harness.mana, harness.maxMana = harness.secret(200), harness.secret(400)
+UnitPower = function(_, powerTypeAsked)
+    if powerTypeAsked == Enum.PowerType.Mana then return harness.mana end
+    return harness.power
+end
+UnitPowerMax = function(_, powerTypeAsked)
+    if powerTypeAsked == Enum.PowerType.Mana then return harness.maxMana end
+    return harness.maxPower
+end
+harness.class = "PRIEST"
+UnitClass = function() return harness.class, harness.class end
 
 harness.money, harness.freeSlots = 0, 0
 GetMoney = function() return harness.money end
@@ -175,13 +184,18 @@ function harness.healthBar()
         end
     end
 end
-function harness.powerBar()
+-- The power row's bar (made first), then the mana row's.
+local function rupeeBars()
+    local found = {}
     for _, frame in ipairs(harness.frames) do
         if frame.parent == HeartRowHearts and frame.frameType == "StatusBar" and frame ~= harness.healthBar() then
-            return frame
+            found[#found + 1] = frame
         end
     end
+    return found
 end
+function harness.powerBar() return rupeeBars()[1] end
+function harness.manaBar() return rupeeBars()[2] end
 function harness.clip()
     for _, frame in ipairs(harness.frames) do
         if rawget(frame, "clipsChildren") then return frame end

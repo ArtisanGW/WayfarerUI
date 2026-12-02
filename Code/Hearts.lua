@@ -8,7 +8,7 @@ local _, addon = ...
 
 local HEART_SIZE = 32
 local MEDIA = "Interface\\AddOns\\HeartRow\\Code\\Media\\"
-local heartsFrame, healthBar, fullRow, powerBar
+local heartsFrame, healthBar, fullRow
 local emptyHearts, fullHearts = {}, {}
 
 local function updateHealth()
@@ -72,8 +72,7 @@ local function createHearts()
     healthBar, fullRow = addon.CreateCutRow(heartsFrame, HEART_SIZE)
     healthBar:SetPoint("TOPLEFT")
 
-    powerBar = addon.CreateRupees(heartsFrame)
-    powerBar:SetPoint("TOPLEFT", healthBar, "BOTTOMLEFT", 4, -2)
+    addon.CreateRupees(heartsFrame, healthBar)
 
     heartsFrame:SetScript("OnEvent", function(_, event)
         if event == "UNIT_HEALTH" or event == "UNIT_MAXHEALTH" then

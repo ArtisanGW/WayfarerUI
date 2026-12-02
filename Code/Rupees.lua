@@ -1,8 +1,11 @@
--- The power under the hearts: a row of rupees (2 to 10, each an equal share
+-- The power under the hearts: a row of rupees (2 to 5, each an equal share
 -- of max power, on their side or standing up) or one long rupee bar. Empty
 -- art under full art; the full art is cut at the right edge of an unseen
 -- power StatusBar's fill, like the hearts. Power values can be secret on this
 -- client: they go straight to the StatusBar, never compared or computed.
+-- A druid in a form without mana keeps its mana rupees at their place; the
+-- form's power gets a second row, its end lined up with the hearts' end
+-- (right after the mana row when the hearts are too short for both).
 local _, addon = ...
 
 local MEDIA = "Interface\\AddOns\\HeartRow\\Code\\Media\\"
@@ -14,49 +17,69 @@ local RUPEE_GAP = 2
 local BAR_HEIGHT = 16
 local BAR_END_WIDTH = 12
 local BAR_END_SHARE = 24 / 128
+-- The rows start 4 px in from the hearts and end 4 px before their end (the hearts' art margin).
+local HEARTS_MARGIN = 4
+local ROW_GAP = 12
+-- Classes whose forms swap mana for another power, the mana still there.
+local MANA_KEPT_IN_FORMS = { DRUID = true }
 
-local powerBar, fullRow
-local emptyRupees, fullRupees, emptyBarParts, fullBarParts = {}, {}, {}, {}
--- The game's color for a power that isn't mana; nil keeps the blue of the art.
-local powerColor
+local heartsHealthBar
+-- powerRow: the power shown now; manaRow: mana while a form shows another power.
+local powerRow, manaRow
+local manaBeside = false
 
 local function isSecret(value)
     return issecretvalue ~= nil and issecretvalue(value)
 end
 
--- Other power types turn the full art grey and tint it with their color.
-local function tint(texture)
-    texture:SetDesaturated(powerColor ~= nil)
-    if powerColor then
-        texture:SetVertexColor(powerColor.r, powerColor.g, powerColor.b)
+-- Other power types turn the art grey and tint it with their color: the full
+-- and the empty art alike, so both move from the blue the same way.
+local function tint(texture, color)
+    texture:SetDesaturated(color ~= nil)
+    if color then
+        texture:SetVertexColor(color.r, color.g, color.b)
     else
         texture:SetVertexColor(1, 1, 1)
+    end
+end
+
+local function tintRow(row)
+    for _, list in ipairs({ row.emptyRupees, row.fullRupees, row.emptyBarParts, row.fullBarParts }) do
+        for _, texture in ipairs(list) do tint(texture, row.color) end
     end
 end
 
 -- A secret power type counts as mana.
 function addon.UpdatePowerColor()
     local _, powerToken = UnitPowerType("player")
-    powerColor = nil
-    if not isSecret(powerToken) and powerToken ~= "MANA" and PowerBarColor and PowerBarColor[powerToken] then
-        powerColor = PowerBarColor[powerToken]
+    local _, class = UnitClass("player")
+    local notMana = not isSecret(powerToken) and powerToken ~= "MANA"
+    powerRow.color = nil
+    if notMana and PowerBarColor and PowerBarColor[powerToken] then
+        powerRow.color = PowerBarColor[powerToken]
     end
-    for _, texture in ipairs(fullRupees) do tint(texture) end
-    for _, texture in ipairs(fullBarParts) do tint(texture) end
+    tintRow(powerRow)
+    local wasBeside = manaBeside
+    manaBeside = notMana and MANA_KEPT_IN_FORMS[class] == true
+    if manaBeside ~= wasBeside then addon.LayoutHearts() end
 end
 
 function addon.UpdatePower()
-    powerBar:SetMinMaxValues(0, UnitPowerMax("player"))
-    powerBar:SetValue(UnitPower("player"))
+    powerRow.powerBar:SetMinMaxValues(0, UnitPowerMax("player"))
+    powerRow.powerBar:SetValue(UnitPower("player"))
+    if manaBeside then
+        manaRow.powerBar:SetMinMaxValues(0, UnitPowerMax("player", Enum.PowerType.Mana))
+        manaRow.powerBar:SetValue(UnitPower("player", Enum.PowerType.Mana))
+    end
 end
 
-local function rupeeTexture(list, index, parent, file, layer)
+local function rupeeTexture(row, list, index, parent, file, layer)
     local texture = list[index]
     if not texture then
         texture = parent:CreateTexture(nil, layer)
         texture:SetTexture(MEDIA .. file .. ".png")
         list[index] = texture
-        if list == fullRupees then tint(texture) end
+        tint(texture, row.color)
     end
     return texture
 end
@@ -100,46 +123,72 @@ local function showAll(list, shown)
     for _, texture in ipairs(list) do texture:SetShown(shown) end
 end
 
-function addon.CreateRupees(parent)
-    powerBar, fullRow = addon.CreateCutRow(parent, BAR_HEIGHT)
-    createBarParts(emptyBarParts, powerBar, "rupee-bar-empty", "BACKGROUND")
-    createBarParts(fullBarParts, fullRow, "rupee-bar-full", "ARTWORK")
-    return powerBar
+local function createRow(parent)
+    local row = { emptyRupees = {}, fullRupees = {}, emptyBarParts = {}, fullBarParts = {} }
+    row.powerBar, row.fullRow = addon.CreateCutRow(parent, BAR_HEIGHT)
+    createBarParts(row.emptyBarParts, row.powerBar, "rupee-bar-empty", "BACKGROUND")
+    createBarParts(row.fullBarParts, row.fullRow, "rupee-bar-full", "ARTWORK")
+    return row
 end
 
--- Lays out the bar or the rupees as the settings ask; returns their height.
-function addon.LayoutRupees(settings, heartsWidth)
-    showAll(emptyBarParts, settings.rupeeBar)
-    showAll(fullBarParts, settings.rupeeBar)
+-- Rows hang under the hearts' health bar.
+function addon.CreateRupees(parent, healthBar)
+    heartsHealthBar = healthBar
+    powerRow = createRow(parent)
+    manaRow = createRow(parent)
+end
+
+-- Lays out one row as the settings ask, barWidth for the bar; returns its width and height.
+local function layoutRow(row, settings, barWidth)
+    row.powerBar:Show()
+    showAll(row.emptyBarParts, settings.rupeeBar)
+    showAll(row.fullBarParts, settings.rupeeBar)
     if settings.rupeeBar then
-        showAll(emptyRupees, false)
-        showAll(fullRupees, false)
-        local width = heartsWidth - 8
-        powerBar:SetWidth(width)
-        powerBar:SetHeight(BAR_HEIGHT)
-        fullRow:SetWidth(width)
-        fullRow:SetHeight(BAR_HEIGHT)
-        layoutBarParts(emptyBarParts, width)
-        layoutBarParts(fullBarParts, width)
-        return BAR_HEIGHT
+        showAll(row.emptyRupees, false)
+        showAll(row.fullRupees, false)
+        row.powerBar:SetSize(barWidth, BAR_HEIGHT)
+        row.fullRow:SetSize(barWidth, BAR_HEIGHT)
+        layoutBarParts(row.emptyBarParts, barWidth)
+        layoutBarParts(row.fullBarParts, barWidth)
+        return barWidth, BAR_HEIGHT
     end
 
     local count, upright = settings.rupees, settings.uprightRupees
     local width, height = RUPEE_LONG_SIDE, RUPEE_SHORT_SIDE
     if upright then width, height = RUPEE_SHORT_SIDE, RUPEE_LONG_SIDE end
     local rowWidth = count * (width + RUPEE_GAP)
-    powerBar:SetWidth(rowWidth)
-    powerBar:SetHeight(height)
-    fullRow:SetWidth(rowWidth)
-    fullRow:SetHeight(height)
-    for index = 1, math.max(count, #emptyRupees) do
+    row.powerBar:SetSize(rowWidth, height)
+    row.fullRow:SetSize(rowWidth, height)
+    for index = 1, math.max(count, #row.emptyRupees) do
         local shown = index <= count
-        local empty = rupeeTexture(emptyRupees, index, powerBar, "rupee-empty", "BACKGROUND")
-        local full = rupeeTexture(fullRupees, index, fullRow, "rupee-full", "ARTWORK")
+        local empty = rupeeTexture(row, row.emptyRupees, index, row.powerBar, "rupee-empty", "BACKGROUND")
+        local full = rupeeTexture(row, row.fullRupees, index, row.fullRow, "rupee-full", "ARTWORK")
         empty:SetShown(shown)
         full:SetShown(shown)
         placeRupee(empty, index, width, height, upright)
         placeRupee(full, index, width, height, upright)
     end
+    return rowWidth, height
+end
+
+local function placeRow(row, x)
+    row.powerBar:ClearAllPoints()
+    row.powerBar:SetPoint("TOPLEFT", heartsHealthBar, "BOTTOMLEFT", HEARTS_MARGIN + x, -2)
+end
+
+-- Lays out the rows as the settings ask; returns their height.
+function addon.LayoutRupees(settings, heartsWidth)
+    local span = heartsWidth - 2 * HEARTS_MARGIN
+    if not manaBeside then
+        manaRow.powerBar:Hide()
+        local _, height = layoutRow(powerRow, settings, span)
+        placeRow(powerRow, 0)
+        return height
+    end
+    local halfBar = (span - ROW_GAP) / 2
+    local manaWidth, height = layoutRow(manaRow, settings, halfBar)
+    local powerWidth = layoutRow(powerRow, settings, halfBar)
+    placeRow(manaRow, 0)
+    placeRow(powerRow, math.max(span - powerWidth, manaWidth + ROW_GAP))
     return height
 end

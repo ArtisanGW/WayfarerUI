@@ -35,7 +35,8 @@ function addon.RegisterSettings()
     addSlider(category, "hearts", "Hearts", "How many hearts your full health makes.", 3, 20, 1)
 
     addCheckbox(category, "rupeeBar", "Rupee bar", "One long rupee for your power instead of a row of rupees.")
-    addSlider(category, "rupees", "Rupees", "How many rupees your full power makes (row of rupees).", 2, 10, 1)
+    addSlider(category, "rupees", "Rupees", "How many rupees your full power makes (row of rupees).", 2,
+        addon.MOST_RUPEES, 1)
     addCheckbox(category, "uprightRupees", "Upright rupees", "Stands the rupees up. Off: they lie on their side.")
 
     addSlider(category, "scale", "Scale", "The size of the hearts.", 0.5, 2, 0.1,
