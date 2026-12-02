@@ -23,7 +23,7 @@ local HEARTS_MARGIN = 4
 local ROW_GAP = 12
 -- Classes whose forms swap mana for another power, the mana still there.
 local MANA_KEPT_IN_FORMS = { DRUID = true }
--- Powers with their own art (file name ending); the others tint the blue art.
+-- Powers with their own art (file name ending, energy's then the gold shade's); the others tint the blue art.
 local POWER_ART = { ENERGY = "-energy" }
 
 local heartsHealthBar
@@ -61,7 +61,7 @@ function addon.UpdatePowerColor()
     local notMana = not isSecret(powerToken) and powerToken ~= "MANA"
     powerRow.art, powerRow.color = "", nil
     if notMana and POWER_ART[powerToken] then
-        powerRow.art = POWER_ART[powerToken]
+        powerRow.art = POWER_ART[powerToken] .. addon.GoldShadeSuffix()
     elseif notMana and PowerBarColor and PowerBarColor[powerToken] then
         powerRow.color = PowerBarColor[powerToken]
     end

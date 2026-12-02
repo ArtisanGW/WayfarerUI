@@ -3,14 +3,14 @@
 -- compartment open it.
 local _, addon = ...
 
-local function addSlider(category, key, label, tooltip, minimum, maximum, step, formatter)
+local function addSlider(category, key, label, tooltip, minimum, maximum, step, formatter, onChange)
     local variableName = "HeartRow_" .. key
     local setting = Settings.RegisterAddOnSetting(category, variableName, key, addon.Settings(),
         Settings.VarType.Number, label, addon.DEFAULTS[key])
     local options = Settings.CreateSliderOptions(minimum, maximum, step)
     options:SetLabelFormatter(MinimalSliderWithSteppersMixin.Label.Right, formatter)
     Settings.CreateSlider(category, setting, options, tooltip)
-    Settings.SetOnValueChangedCallback(variableName, function() addon.LayoutHearts() end)
+    Settings.SetOnValueChangedCallback(variableName, onChange or function() addon.LayoutHearts() end)
 end
 
 local function addCheckbox(category, key, label, tooltip, onChange)
@@ -38,6 +38,12 @@ function addon.RegisterSettings()
     addSlider(category, "rupees", "Rupees", "How many rupees your full power makes (row of rupees).", 2,
         addon.MOST_RUPEES, 1)
     addCheckbox(category, "uprightRupees", "Upright rupees", "Stands the rupees up. Off: they lie on their side.")
+    addSlider(category, "goldShade", "Gold shade", "The gold of the energy rupees and the gold coin.", 1,
+        #addon.GOLD_SHADES, 1, function(value) return addon.GOLD_SHADES[value].name end,
+        function()
+            addon.UpdatePowerColor()
+            addon.ShowPurse()
+        end)
 
     addSlider(category, "scale", "Scale", "The size of the hearts.", 0.5, 2, 0.1,
         function(value) return string.format("%d%%", value * 100 + 0.5) end)

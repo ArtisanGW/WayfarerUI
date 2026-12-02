@@ -63,7 +63,8 @@ local function updateCounts()
         slot.icon:SetShown(coin ~= nil)
         slot.text:SetShown(coin ~= nil)
         if coin then
-            slot.icon:SetTexture(MEDIA .. coin.file .. ".png")
+            local shade = coin.file == "coin-gold" and addon.GoldShadeSuffix() or ""
+            slot.icon:SetTexture(MEDIA .. coin.file .. shade .. ".png")
             slot.text:SetText(BreakUpLargeNumbers(coin.count))
             table.insert(row, { slot = slot, gap = COIN_GAP, iconFirst = settings.coinIconsFirst })
         end

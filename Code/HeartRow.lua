@@ -12,10 +12,21 @@ local addonName, addon = ...
 
 local DEFAULTS = {
     gamePlayerFrame = false, hearts = 10, rupeeBar = false, rupees = 5, uprightRupees = false,
-    scale = 1, textSize = 12, coinIconsFirst = false, bagIconLast = false,
+    scale = 1, textSize = 12, coinIconsFirst = false, bagIconLast = false, goldShade = 1,
 }
 addon.DEFAULTS = DEFAULTS
 addon.MOST_RUPEES = 5
+-- The gold of the energy rupees and the gold coin (the Gold shade slider): file name endings.
+addon.GOLD_SHADES = {
+    { name = "Warm gold", suffix = "" },
+    { name = "Amber", suffix = "-amber" },
+    { name = "Pale gold", suffix = "-pale" },
+}
+
+function addon.GoldShadeSuffix()
+    local shade = addon.GOLD_SHADES[addon.Settings().goldShade] or addon.GOLD_SHADES[1]
+    return shade.suffix
+end
 
 function addon.Settings()
     HeartRowDB = HeartRowDB or {}

@@ -20,6 +20,7 @@ layout keeps its own positions.
   - Rupee bar: one long rupee instead of a row of rupees
   - Rupees: how many rupees your full power makes (2 to 5)
   - Upright rupees: stands the rupees up (off: they lie on their side)
+  - Gold shade: warm gold, amber or pale gold, for the energy rupees and the gold coin
   - Scale: the size of the hearts
   - Text size: the size of the gold and bags counter
   - Coin icons first: each coin before its number (off: after it)
@@ -32,7 +33,8 @@ The art is in `Code/Media/` (64x64 PNG with alpha):
 - `rupee-full.png`, `rupee-empty.png` (32x64)
 - `rupee-bar-full.png`, `rupee-bar-empty.png` (128x32; the 24 pixels at each end keep
   their shape, the middle stretches)
-- the same four rupee files ending in `-energy`: energy (gold)
+- the same four rupee files ending in `-energy`: energy (gold); `-energy-amber` and
+  `-energy-pale` for the other gold shades, as `coin-gold-amber.png` and `coin-gold-pale.png`
 - `coin-gold.png`, `coin-silver.png`, `coin-copper.png`, `bag.png`
 
 Replace any of them with your own file of the same name. New or changed

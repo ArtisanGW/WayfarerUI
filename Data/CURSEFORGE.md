@@ -16,6 +16,7 @@ Settings (Options > AddOns > Interface > Heart Row, or /hrow):
 - Rupee bar
 - Rupees
 - Upright rupees
+- Gold shade
 - Scale
 - Text size
 - Coin icons first

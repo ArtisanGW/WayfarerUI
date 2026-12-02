@@ -14,7 +14,7 @@ harness.load()
 -- Defaults.
 check(HeartRowDB.gamePlayerFrame == false and HeartRowDB.hearts == 10 and HeartRowDB.scale == 1
     and HeartRowDB.textSize == 12 and HeartRowDB.rupeeBar == false and HeartRowDB.rupees == 5
-    and HeartRowDB.uprightRupees == false and HeartRowDB.coinIconsFirst == false and HeartRowDB.bagIconLast == false,
+    and HeartRowDB.uprightRupees == false and HeartRowDB.coinIconsFirst == false and HeartRowDB.bagIconLast == false and HeartRowDB.goldShade == 1,
     "defaults: hearts on, 10 hearts, 5 rupees on their side, scale 100%, text 12")
 
 -- The game's player frame goes under a hidden frame; the hearts show.
@@ -87,6 +87,21 @@ check(desaturated and color[3] == 0, "rage tints the empty rupees too")
 harness.setPowerType(Enum.PowerType.Energy, "ENERGY")
 check(drawnAs(fullRupee, "rupee-full-energy") and drawnAs(emptyRupee, "rupee-empty-energy"),
     "energy shows its own gold rupees, full and empty")
+local goldCoin = HeartRowPurse.textures[1]
+local function coinIs(file)
+    local ending = "\\" .. file .. ".png"
+    return goldCoin.texture:sub(-#ending) == ending
+end
+check(coinIs("coin-gold"), "the gold coin in the warm gold by default")
+harness.setOption("goldShade", 2)
+check(drawnAs(fullRupee, "rupee-full-energy-amber") and drawnAs(emptyRupee, "rupee-empty-energy-amber")
+    and coinIs("coin-gold-amber"), "Gold shade 2: amber energy rupees and gold coin")
+harness.setOption("goldShade", 3)
+check(drawnAs(fullRupee, "rupee-full-energy-pale") and coinIs("coin-gold-pale"),
+    "Gold shade 3: pale gold")
+harness.setOption("goldShade", 7)
+check(drawnAs(fullRupee, "rupee-full-energy") and coinIs("coin-gold"), "an unknown shade shows the warm gold")
+harness.setOption("goldShade", 1)
 check(not harness.manaBar().shown, "no mana row for a class without forms")
 harness.setOption("rupees", 3)
 check(harness.shownTextures(rupeeRow, "rupee-full") == 3 and harness.shownTextures(powerBar, "rupee-empty") == 3,
