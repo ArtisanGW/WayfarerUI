@@ -11,7 +11,7 @@ local POWER_HEIGHT = 10
 -- Guild Wars energy blue for mana (1E5E98); other power types keep the game's colors.
 local MANA_COLOR = { r = 0.12, g = 0.37, b = 0.60 }
 
-local frame, healthBar, fullRow, powerBar
+local heartsFrame, healthBar, fullRow, powerBar
 local emptyHearts, fullHearts = {}, {}
 
 local function isSecret(value)
@@ -52,27 +52,27 @@ end
 -- Draws as many hearts as the setting asks; extra ones from a larger count
 -- are hidden, not thrown away.
 function addon.LayoutHearts()
-    if not frame then return end
+    if not heartsFrame then return end
     local settings = addon.Settings()
     local count = settings.hearts
     local width = count * HEART_SIZE
-    frame:SetSize(width, HEART_SIZE + 2 + POWER_HEIGHT)
-    frame:SetScale(settings.scale)
+    heartsFrame:SetSize(width, HEART_SIZE + 2 + POWER_HEIGHT)
+    heartsFrame:SetScale(settings.scale)
     healthBar:SetWidth(width)
     fullRow:SetWidth(width)
     powerBar:SetWidth(width - 8)
     for index = 1, math.max(count, #emptyHearts) do
         local shown = index <= count
-        heartTexture(emptyHearts, index, frame, "heart-empty", "BACKGROUND"):SetShown(shown)
+        heartTexture(emptyHearts, index, heartsFrame, "heart-empty", "BACKGROUND"):SetShown(shown)
         heartTexture(fullHearts, index, fullRow, "heart-full", "ARTWORK"):SetShown(shown)
     end
 end
 
 local function createHearts()
-    frame = CreateFrame("Frame", "HeartRowHearts", UIParent)
+    heartsFrame = CreateFrame("Frame", "HeartRowHearts", UIParent)
 
     -- Only its fill's right edge is used: the fill itself is see-through.
-    healthBar = CreateFrame("StatusBar", nil, frame)
+    healthBar = CreateFrame("StatusBar", nil, heartsFrame)
     healthBar:SetPoint("TOPLEFT")
     healthBar:SetHeight(HEART_SIZE)
     healthBar:SetStatusBarTexture("Interface\\Buttons\\WHITE8X8")
@@ -87,7 +87,7 @@ local function createHearts()
     fullRow:SetPoint("TOPLEFT", healthBar, "TOPLEFT")
     fullRow:SetHeight(HEART_SIZE)
 
-    powerBar = CreateFrame("StatusBar", nil, frame)
+    powerBar = CreateFrame("StatusBar", nil, heartsFrame)
     powerBar:SetPoint("TOPLEFT", healthBar, "BOTTOMLEFT", 4, -2)
     powerBar:SetHeight(POWER_HEIGHT)
     powerBar:SetStatusBarTexture("Interface\\TargetingFrame\\UI-StatusBar")
@@ -95,34 +95,36 @@ local function createHearts()
     backdrop:SetAllPoints()
     backdrop:SetColorTexture(0, 0, 0, 0.6)
 
-    frame:SetScript("OnEvent", function(_, event)
+    heartsFrame:SetScript("OnEvent", function(_, event)
         if event == "UNIT_HEALTH" or event == "UNIT_MAXHEALTH" then
             updateHealth()
-            return
+        elseif event == "UNIT_DISPLAYPOWER" then
+            updatePowerColor()
+            updatePower()
+        else
+            updatePower()
         end
-        if event == "UNIT_DISPLAYPOWER" then updatePowerColor() end
-        updatePower()
     end)
     addon.LayoutHearts()
-    addon.MakeMovable(frame, "hearts", "Hearts", { "TOPLEFT", "TOPLEFT", 16, -16 })
+    addon.MakeMovable(heartsFrame, "hearts", "Hearts", { "TOPLEFT", "TOPLEFT", 16, -16 })
 end
 
 function addon.ShowHearts(shown)
     if not shown then
-        if frame then
-            frame:UnregisterAllEvents()
-            frame:Hide()
+        if heartsFrame then
+            heartsFrame:UnregisterAllEvents()
+            heartsFrame:Hide()
         end
         return
     end
-    if not frame then createHearts() end
-    frame:RegisterUnitEvent("UNIT_HEALTH", "player")
-    frame:RegisterUnitEvent("UNIT_MAXHEALTH", "player")
-    frame:RegisterUnitEvent("UNIT_POWER_FREQUENT", "player")
-    frame:RegisterUnitEvent("UNIT_MAXPOWER", "player")
-    frame:RegisterUnitEvent("UNIT_DISPLAYPOWER", "player")
+    if not heartsFrame then createHearts() end
+    heartsFrame:RegisterUnitEvent("UNIT_HEALTH", "player")
+    heartsFrame:RegisterUnitEvent("UNIT_MAXHEALTH", "player")
+    heartsFrame:RegisterUnitEvent("UNIT_POWER_FREQUENT", "player")
+    heartsFrame:RegisterUnitEvent("UNIT_MAXPOWER", "player")
+    heartsFrame:RegisterUnitEvent("UNIT_DISPLAYPOWER", "player")
     updateHealth()
     updatePowerColor()
     updatePower()
-    frame:Show()
+    heartsFrame:Show()
 end
