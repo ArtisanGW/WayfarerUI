@@ -24,7 +24,9 @@ cp -r "$repo/Code" "$addons/HeartRow/"
 cp -r "$probe" "$addons/"
 
 before="$(newest_shot)"
-"$wow/DevTools/game_reload.sh" --auto --test-next --runner="Heart Row session: hearts screenshot"
+# --enable: the probe is off for a character that never ran it (an addon list is per character);
+# game_reload.sh then reloads twice, the second one loading it.
+"$wow/DevTools/game_reload.sh" --auto --test-next --enable=DevHeartRowProbe --runner="Heart Row session: hearts screenshot"
 status=$?
 [ "$status" -eq 0 ] || { echo "first reload: exit $status"; exit "$status"; }
 
