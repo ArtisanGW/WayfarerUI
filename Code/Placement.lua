@@ -72,7 +72,10 @@ local function rectangleOf(frame)
     local left, bottom, width, height = frame:GetRect()
     if not left then return nil end
     local scale = unitScale(frame)
-    return { left = left * scale, bottom = bottom * scale, right = (left + width) * scale, top = (bottom + height) * scale }
+    return {
+        left = left * scale, bottom = bottom * scale,
+        right = (left + width) * scale, top = (bottom + height) * scale,
+    }
 end
 
 -- The closest of the candidate moves within snapRange: { delta, target, touching }.
@@ -223,7 +226,8 @@ local function nudge(movable, directionX, directionY)
     local point, relativeTo, relativePoint, x, y = movable.frame:GetPoint(1)
     local scale = unitScale(movable.frame)
     movable.frame:ClearAllPoints()
-    movable.frame:SetPoint(point, relativeTo, relativePoint, x + directionX * step / scale, y + directionY * step / scale)
+    movable.frame:SetPoint(point, relativeTo, relativePoint,
+        x + directionX * step / scale, y + directionY * step / scale)
     local position = savedPositions()[movable.key]
     savePosition(movable, position and position[5])
 end
