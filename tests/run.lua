@@ -342,22 +342,44 @@ for _, frame in ipairs(harness.frames) do
     if frame.parent == prompt and rawget(frame, "inputKey") then promptButton = frame end
 end
 local namePlate = harness.namePlate()
-harness.interact = { inRange = true, cursor = "Speak", namePlate = namePlate }
+harness.interact = { inRange = true, cursor = "Pickup", namePlate = namePlate }
 harness.fire("PLAYER_SOFT_INTERACT_CHANGED")
 check(HeartRowDB.interactPrompt == false and not prompt.shown, "interact prompt: off by default")
 HeartRowDB.interactPrompt = true
 harness.addon.RefreshInteractPrompt()
 check(prompt.shown and promptWord.text == "Talk" and promptButton and promptButton.inputKey == "PAD3",
-    "interact prompt: an NPC in reach shows the game's interact button (left face) and Talk")
-check(prompt.points[1][1] == "LEFT" and prompt.points[1][2] == namePlate.UnitFrame.SoftTargetFrame
-    and prompt.points[1][3] == "RIGHT", "interact prompt: beside the game's icon over the NPC")
-harness.interact = { inRange = true, cursor = "Mine" }
+    "interact prompt: an NPC in reach (the game's Pickup cursor) shows the game's interact button (left face) and Talk")
+check(prompt.points[1][1] == "LEFT" and prompt.points[1][2] == namePlate and prompt.points[1][3] == "CENTER"
+    and prompt.points[1][5] < 0, "interact prompt: beside the NPC body, under its nameplate")
+check(namePlate.UnitFrame.SoftTargetFrame.alpha == 0, "interact prompt: the game's icon on the nameplate is hidden")
+local fadingEnd = false
+for _, texture in ipairs(prompt.textures) do
+    local gradient = rawget(texture, "gradient")
+    if gradient and gradient[2].a == 1 and gradient[3].a == 0 then fadingEnd = true end
+end
+check(fadingEnd, "interact prompt: its end fades away")
+harness.interact = { inRange = true, cursor = "Mine", object = true }
 harness.fire("PLAYER_SOFT_INTERACT_CHANGED")
 check(prompt.shown and promptWord.text == "Mine" and prompt.points[1][2] == UIParent,
     "interact prompt: a vein with no nameplate: Mine, at the fixed spot")
+check(namePlate.UnitFrame.SoftTargetFrame.alpha == 1, "interact prompt: the NPC left, its game icon is back")
+local veinPlate = harness.namePlate()
+harness.interact.namePlate = veinPlate
+harness.addon.RefreshInteractPrompt()
+HeartRowDB.interactPrompt = false
+harness.addon.RefreshInteractPrompt()
+check(not prompt.shown and veinPlate.UnitFrame.SoftTargetFrame.alpha == 1, "interact prompt: turned off, the game's icon is back")
+HeartRowDB.interactPrompt = true
+harness.interact.namePlate = nil
 harness.interact.cursor = "SomethingNew"
 harness.addon.RefreshInteractPrompt()
 check(promptWord.text == "Interact", "interact prompt: an unknown cursor reads Interact")
+harness.interact = { inRange = true, cursor = "Skin", dead = true }
+harness.addon.RefreshInteractPrompt()
+check(promptWord.text == "Skin", "interact prompt: a dead beast reads its cursor, Skin")
+harness.interact.loot = true
+harness.addon.RefreshInteractPrompt()
+check(promptWord.text == "Loot", "interact prompt: lootable reads Loot")
 harness.interact.inRange = false
 harness.addon.RefreshInteractPrompt()
 check(not prompt.shown, "interact prompt: out of reach, hidden")

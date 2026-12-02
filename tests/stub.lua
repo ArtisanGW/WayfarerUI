@@ -37,6 +37,9 @@ local function newRegion()
     function region:SetStatusBarColor(r, g, b, a) self.color = { r, g, b, a } end
     function region:SetVertexColor(r, g, b) self.vertexColor = { r, g, b } end
     function region:SetDesaturated(desaturated) self.desaturated = desaturated end
+    function region:SetAlpha(alpha) self.alpha = alpha end
+    function region:GetAlpha() return self.alpha end
+    function region:SetGradient(orientation, startColor, endColor) self.gradient = { orientation, startColor, endColor } end
     return setmetatable(region, { __index = function() return function() end end })
 end
 
@@ -161,15 +164,19 @@ end
 
 SlashCmdList = {}
 
--- The soft interact target: harness.interact = { inRange, cursor (Interface\Cursor file), namePlate }; nil: none.
+-- The soft interact target: harness.interact = { inRange, cursor (the game cursor name, Speak), namePlate }; nil: none.
 GAMEPAD_FACE_LEFT = "PAD3"
+CreateColor = function(r, g, b, a) return { r = r, g = g, b = b, a = a } end
 GamepadMainActionBarFrame = newFrame("Frame", UIParent)
-UnitExists = function(unit) return unit == "softinteract" and harness.interact ~= nil end
-UnitIsGameObject = function() return false end
+-- interact.object: a game object (no unit); interact.dead, interact.loot.
+UnitExists = function(unit) return unit == "softinteract" and harness.interact ~= nil and not harness.interact.object end
+UnitIsGameObject = function() return harness.interact ~= nil and harness.interact.object == true end
+UnitIsDead = function() return harness.interact ~= nil and harness.interact.dead == true end
+UnitHasLootInteraction = function() return harness.interact ~= nil and harness.interact.loot == true end
 UnitIsInInteractRange = function() return harness.interact ~= nil and harness.interact.inRange end
 SetUnitCursorTexture = function(texture)
     if not (harness.interact and harness.interact.cursor) then return false end
-    texture:SetTexture("Interface\\Cursor\\" .. harness.interact.cursor)
+    texture:SetTexture("Cursor Crosshair_" .. harness.interact.cursor .. "_64")
     return true
 end
 C_NamePlate = { GetNamePlateForUnit = function() return harness.interact and harness.interact.namePlate end }

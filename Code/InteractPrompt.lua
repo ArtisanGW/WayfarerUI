@@ -1,8 +1,9 @@
 -- The interact prompt: next to what you can interact with (the game's soft
 -- interact target, in range), a dark pill with the button to press and what it
--- does, like "(A) Talk". Beside the game's own icon over the target (its
--- nameplate); at a fixed spot under the screen center when there is none to
--- follow (most objects) or it is forbidden. Only while the controller action
+-- does, like "(X) Talk", its right end fading away. Beside the target's body,
+-- under its nameplate, the game's own icon on the nameplate hidden (alpha 0,
+-- put back once it is not ours to hide); at a fixed spot under the screen
+-- center when there is no nameplate to follow (most objects) or it is forbidden. Only while the controller action
 -- bars are up: the button is the game's own glyph for its interact slot (the
 -- left face button, fixed, not a binding); the word comes from the game's
 -- cursor for that target.
@@ -10,13 +11,18 @@ local _, addon = ...
 
 local MEDIA = "Interface\\AddOns\\HeartRow\\Code\\Media\\"
 local HEIGHT, ICON_SIZE, PADDING, ICON_TO_TEXT_GAP = 32, 24, 4, 6
--- The pill art (128x32) in three parts: its round ends (16 texels, 16 px) keep their shape.
+-- The pill art (128x32): its round left end (16 texels, 16 px) keeps its shape, the
+-- middle stretches, then fades to nothing over FADE_WIDTH.
 local END_WIDTH, END_SHARE = 16, 16 / 128
+local FADE_WIDTH = 48
+-- From the nameplate's center (over the head) to beside the body's middle.
+local BODY_OFFSET_X, BODY_OFFSET_Y = 40, -80
 local TEXT_SIZE = 14
 local UPDATE_EVERY = 0.1
 local FALLBACK_POSITION = { "CENTER", UIParent, "CENTER", 0, -150 }
 
--- The game's cursor file names, and the word for each.
+-- The game's cursor names, and the word for each. SetUnitCursorTexture gives
+-- the texture a name like "Cursor Crosshair_Speak_64": the part before the size.
 local CURSOR_WORDS = {
     Speak = "Talk", Innkeeper = "Talk", Quest = "Talk", QuestRepeatable = "Talk", Missions = "Talk",
     QuestTurnIn = "Turn in", QuestInteract = "Use", Interact = "Use", Buy = "Trade", Repair = "Repair",
@@ -27,29 +33,19 @@ local CURSOR_WORDS = {
 local FALLBACK_WORD = "Interact"
 
 local prompt, buttonIcon, word, cursorProbe
-local wordsByTexture
+-- The game's icon we hid, and its alpha before.
+local hiddenGameIcon, hiddenGameIconAlpha
 local sinceUpdate = 0
 
--- What GetTexture gives back for each cursor file, as the key to its word.
-local function textureKey(texture)
-    local value = texture:GetTexture()
-    return value and tostring(value):lower()
-end
-
-local function buildWordTable()
-    wordsByTexture = {}
-    for fileName, cursorWord in pairs(CURSOR_WORDS) do
-        cursorProbe:SetTexture("Interface\\Cursor\\" .. fileName)
-        local key = textureKey(cursorProbe)
-        if key then wordsByTexture[key] = cursorWord end
-    end
-end
-
+-- With the controller the game gives a living NPC the Pickup cursor (vendors too):
+-- NPCs read Talk, lootable ones Loot; objects (and the dead) read their cursor.
 local function targetWord()
-    if not wordsByTexture then buildWordTable() end
+    if UnitHasLootInteraction("softinteract") then return "Loot" end
+    if UnitExists("softinteract") and not UnitIsDead("softinteract") then return "Talk" end
     cursorProbe:SetTexture(nil)
     if not SetUnitCursorTexture(cursorProbe, "softinteract", nil, nil, false) then return FALLBACK_WORD end
-    return wordsByTexture[textureKey(cursorProbe)] or FALLBACK_WORD
+    local cursorName = tostring(cursorProbe:GetTexture()):match("_(%a+)_%d+$")
+    return CURSOR_WORDS[cursorName] or FALLBACK_WORD
 end
 
 local function controllerBarsUp()
@@ -61,26 +57,41 @@ local function targetInReach()
     return exists and UnitIsInInteractRange("softinteract")
 end
 
--- Beside the game's icon on the target's nameplate, or the fixed spot.
+local function showGameIcon()
+    if hiddenGameIcon then hiddenGameIcon:SetAlpha(hiddenGameIconAlpha) end
+    hiddenGameIcon = nil
+end
+
+local function hideGameIcon(icon)
+    if icon == hiddenGameIcon then return end
+    showGameIcon()
+    if not icon then return end
+    hiddenGameIcon, hiddenGameIconAlpha = icon, icon:GetAlpha()
+    icon:SetAlpha(0)
+end
+
+-- Beside the target's body (its nameplate's game icon hidden), or the fixed spot.
 local function placePrompt()
     local namePlate = C_NamePlate.GetNamePlateForUnit("softinteract")
     prompt:ClearAllPoints()
     if namePlate and not namePlate:IsForbidden() then
         local unitFrame = namePlate.UnitFrame
-        local anchor = unitFrame and unitFrame.SoftTargetFrame or namePlate
-        prompt:SetPoint("LEFT", anchor, "RIGHT", 4, 0)
+        hideGameIcon(unitFrame and unitFrame.SoftTargetFrame)
+        prompt:SetPoint("LEFT", namePlate, "CENTER", BODY_OFFSET_X, BODY_OFFSET_Y)
     else
+        showGameIcon()
         prompt:SetPoint(unpack(FALLBACK_POSITION))
     end
 end
 
 local function layOut()
     local textWidth = math.ceil(word:GetStringWidth())
-    prompt:SetSize(PADDING + ICON_SIZE + ICON_TO_TEXT_GAP + textWidth + END_WIDTH, HEIGHT)
+    prompt:SetSize(PADDING + ICON_SIZE + ICON_TO_TEXT_GAP + textWidth + FADE_WIDTH, HEIGHT)
 end
 
 local function refresh()
     if not addon.Settings().interactPrompt or not controllerBarsUp() or not targetInReach() then
+        showGameIcon()
         prompt:Hide()
         return
     end
@@ -103,8 +114,9 @@ local function createPillParts()
     parts[1]:SetTexCoord(0, END_SHARE, 0, 1)
     parts[3]:SetPoint("TOPRIGHT")
     parts[3]:SetPoint("BOTTOMRIGHT")
-    parts[3]:SetWidth(END_WIDTH)
-    parts[3]:SetTexCoord(1 - END_SHARE, 1, 0, 1)
+    parts[3]:SetWidth(FADE_WIDTH)
+    parts[3]:SetTexCoord(END_SHARE, 1 - END_SHARE, 0, 1)
+    parts[3]:SetGradient("HORIZONTAL", CreateColor(1, 1, 1, 1), CreateColor(1, 1, 1, 0))
     parts[2]:SetPoint("TOPLEFT", parts[1], "TOPRIGHT")
     parts[2]:SetPoint("BOTTOMRIGHT", parts[3], "BOTTOMLEFT")
     parts[2]:SetTexCoord(END_SHARE, 1 - END_SHARE, 0, 1)
