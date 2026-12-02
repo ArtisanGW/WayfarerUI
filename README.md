@@ -23,6 +23,7 @@ layout keeps its own positions.
   - Gold shade: warm gold, amber or pale gold, for the energy rupees and the gold coin
   - Scale: the size of the hearts
   - Text size: the size of the gold and bags counter
+  - Interact prompt: with the controller, next to what you can interact with, the button to press and what it does (X Talk, X Loot)
   - Coin icons first: each coin before its number (off: after it)
   - Bag icon last: the bag after the free slots number (off: before it)
 

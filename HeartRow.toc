@@ -15,4 +15,5 @@ Code/Placement.lua
 Code/Hearts.lua
 Code/Rupees.lua
 Code/Purse.lua
+Code/InteractPrompt.lua
 Code/Settings.lua

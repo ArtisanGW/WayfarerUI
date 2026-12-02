@@ -49,6 +49,9 @@ function addon.RegisterSettings()
         function(value) return string.format("%d%%", value * 100 + 0.5) end)
     addon.TextSize.AddSlider(category, "HeartRow_textSize", addon.Settings())
 
+    addCheckbox(category, "interactPrompt", "Interact prompt",
+        "Next to what you can interact with: the button to press and what it does, like A Talk.",
+        addon.RefreshInteractPrompt)
     addCheckbox(category, "coinIconsFirst", "Coin icons first", "Puts each coin before its number. Off: after it.",
         addon.ShowPurse)
     addCheckbox(category, "bagIconLast", "Bag icon last", "Puts the bag after the free slots number. Off: before it.",

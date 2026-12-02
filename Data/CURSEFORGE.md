@@ -19,5 +19,6 @@ Settings (Options > AddOns > Interface > Heart Row, or /hrow):
 - Gold shade
 - Scale
 - Text size
+- Interact prompt
 - Coin icons first
 - Bag icon last

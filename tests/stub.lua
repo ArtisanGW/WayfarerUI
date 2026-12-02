@@ -17,6 +17,9 @@ local function newRegion()
     local region = { alpha = 1, shown = true, points = {} }
     function region:SetShown(shown) self.shown = shown end
     function region:SetTexture(file) self.texture = file end
+    function region:GetTexture() return rawget(self, "texture") end
+    function region:GetStringWidth() return #(rawget(self, "text") or "") * 7 end
+    function region:SetInputKey(key) self.inputKey = key end
     function region:SetText(text) self.text = text end
     function region:GetFont() return self.fontPath or "Fonts\\FRIZQT__.TTF", self.fontSize or 12, self.fontFlags or "" end
     function region:SetFont(path, size, flags) self.fontPath, self.fontSize, self.fontFlags = path, size, flags end
@@ -57,6 +60,7 @@ local function newFrame(frameType, parent)
     function frame:IsForbidden() return false end
     function frame:GetFrameLevel() return 2 end
     function frame:IsShown() return self.shown end
+    function frame:IsVisible() return self.shown end
     -- rect: { left, bottom, width, height }, set by a test; nil: not on screen yet.
     function frame:GetRect()
         local rect = rawget(self, "rect")
@@ -156,6 +160,25 @@ BreakUpLargeNumbers = function(number)
 end
 
 SlashCmdList = {}
+
+-- The soft interact target: harness.interact = { inRange, cursor (Interface\Cursor file), namePlate }; nil: none.
+GAMEPAD_FACE_LEFT = "PAD3"
+GamepadMainActionBarFrame = newFrame("Frame", UIParent)
+UnitExists = function(unit) return unit == "softinteract" and harness.interact ~= nil end
+UnitIsGameObject = function() return false end
+UnitIsInInteractRange = function() return harness.interact ~= nil and harness.interact.inRange end
+SetUnitCursorTexture = function(texture)
+    if not (harness.interact and harness.interact.cursor) then return false end
+    texture:SetTexture("Interface\\Cursor\\" .. harness.interact.cursor)
+    return true
+end
+C_NamePlate = { GetNamePlateForUnit = function() return harness.interact and harness.interact.namePlate end }
+function harness.namePlate()
+    local namePlate = newFrame("Frame", UIParent)
+    namePlate.UnitFrame = newFrame("Frame", namePlate)
+    namePlate.UnitFrame.SoftTargetFrame = newFrame("Frame", namePlate.UnitFrame)
+    return namePlate
+end
 
 -- Edit Mode: the active layout, and the Enter/Exit callbacks.
 harness.layoutName = "Artisan Wide"

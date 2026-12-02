@@ -334,6 +334,42 @@ harness.snap = true
 harness.editMode(false)
 check(not heartsBox.keyboard and not purseBox.keyboard, "leaving Edit Mode unselects")
 
+-- The interact prompt: off by default; on, next to what the controller can interact with.
+local prompt = HeartRowInteractPrompt
+local promptWord = prompt.fontStrings[1]
+local promptButton
+for _, frame in ipairs(harness.frames) do
+    if frame.parent == prompt and rawget(frame, "inputKey") then promptButton = frame end
+end
+local namePlate = harness.namePlate()
+harness.interact = { inRange = true, cursor = "Speak", namePlate = namePlate }
+harness.fire("PLAYER_SOFT_INTERACT_CHANGED")
+check(HeartRowDB.interactPrompt == false and not prompt.shown, "interact prompt: off by default")
+HeartRowDB.interactPrompt = true
+harness.addon.RefreshInteractPrompt()
+check(prompt.shown and promptWord.text == "Talk" and promptButton and promptButton.inputKey == "PAD3",
+    "interact prompt: an NPC in reach shows the game's interact button (left face) and Talk")
+check(prompt.points[1][1] == "LEFT" and prompt.points[1][2] == namePlate.UnitFrame.SoftTargetFrame
+    and prompt.points[1][3] == "RIGHT", "interact prompt: beside the game's icon over the NPC")
+harness.interact = { inRange = true, cursor = "Mine" }
+harness.fire("PLAYER_SOFT_INTERACT_CHANGED")
+check(prompt.shown and promptWord.text == "Mine" and prompt.points[1][2] == UIParent,
+    "interact prompt: a vein with no nameplate: Mine, at the fixed spot")
+harness.interact.cursor = "SomethingNew"
+harness.addon.RefreshInteractPrompt()
+check(promptWord.text == "Interact", "interact prompt: an unknown cursor reads Interact")
+harness.interact.inRange = false
+harness.addon.RefreshInteractPrompt()
+check(not prompt.shown, "interact prompt: out of reach, hidden")
+harness.interact.inRange = true
+GamepadMainActionBarFrame.shown = false
+harness.addon.RefreshInteractPrompt()
+check(not prompt.shown, "interact prompt: hidden without the controller action bars")
+GamepadMainActionBarFrame.shown = true
+harness.interact = nil
+harness.addon.RefreshInteractPrompt()
+check(not prompt.shown, "interact prompt: nothing to interact with, hidden")
+
 if failures > 0 then
     print(failures .. " test(s) failed")
     os.exit(1)
