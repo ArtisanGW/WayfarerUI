@@ -1,6 +1,6 @@
 ## Interface: 16001
 ## Title: Heart Row
-## Notes: A row of hearts for your health with 5 rupees for your power under it, in place of the player frame, and a gold and free bag slots counter. Commands: /hrow.
+## Notes: A row of hearts for your health with rupees for your power under it, in place of the player frame, and a gold and free bag slots counter. Commands: /hrow.
 ## Author: Artisan
 ## Version: @project-version@
 ## SavedVariables: HeartRowDB
@@ -13,5 +13,6 @@ Code/HeartRow.lua
 Code/TextSize.lua
 Code/Placement.lua
 Code/Hearts.lua
+Code/Rupees.lua
 Code/Purse.lua
 Code/Settings.lua

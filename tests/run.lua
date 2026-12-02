@@ -13,7 +13,9 @@ harness.load()
 
 -- Defaults.
 check(HeartRowDB.gamePlayerFrame == false and HeartRowDB.hearts == 10 and HeartRowDB.scale == 1
-    and HeartRowDB.textSize == 12, "defaults: hearts on, 10 hearts, scale 100%, text 12")
+    and HeartRowDB.textSize == 12 and HeartRowDB.rupeeBar == false and HeartRowDB.rupees == 5
+    and HeartRowDB.uprightRupees == false,
+    "defaults: hearts on, 10 hearts, 5 rupees on their side, scale 100%, text 12")
 
 -- The game's player frame goes under a hidden frame; the hearts show.
 local hearts = harness.hearts()
@@ -47,29 +49,66 @@ harness.power = harness.secret(100)
 harness.fire("UNIT_POWER_FREQUENT", "player", "MANA")
 check(rawequal(powerBar.value, harness.power), "a power change reaches the bar")
 
--- Power: 5 rupees, each 20% of it, cut at the power fill's right edge.
+-- Power: 5 rupees on their side, each 20% of it, cut at the power fill's right edge.
 local rupeeRow = harness.fullRupeeRow()
 check(harness.shownTextures(powerBar, "rupee-empty") == 5, "5 empty rupees")
 check(rupeeRow and harness.shownTextures(rupeeRow, "rupee-full") == 5, "5 full rupees")
-check(powerBar.width == 5 * 18 and rupeeRow.width == 5 * 18, "the power bar spans the 5 rupees")
+check(harness.shownTextures(rupeeRow, "rupee-bar-full") == 0, "no rupee bar by default")
+check(powerBar.width == 5 * 30 and rupeeRow.width == 5 * 30 and powerBar.height == 16,
+    "the power bar spans the 5 rupees on their side")
+local fullRupee = harness.texturesNamed(rupeeRow, "rupee-full")[1]
+local emptyRupee = harness.texturesNamed(powerBar, "rupee-empty")[1]
+check(fullRupee.width == 28 and fullRupee.height == 16 and #fullRupee.texCoord == 8 and #emptyRupee.texCoord == 8,
+    "the rupees lie on their side, art turned a quarter turn")
+check(harness.texturesNamed(rupeeRow, "rupee-full")[2].points[1][2] == 31, "rupees on their side sit 30 apart")
 local rupeeClipPoint = harness.rupeeClip().points[2]
 check(rupeeClipPoint and rupeeClipPoint[2] == powerBar.statusBarTexture and rupeeClipPoint[3] == "BOTTOMRIGHT",
     "full rupees are cut at the power fill's right edge")
 check(powerBar.color[4] == 0, "the power fill itself is see-through")
 
 -- Mana keeps the blue art; other power types tint grey rupees in the game's color; a secret type counts as mana.
-local function rupeeColor()
-    local rupee = rupeeRow.textures[1]
-    return rupee.desaturated, rupee.vertexColor
+local function tinted(texture)
+    return texture.desaturated, texture.vertexColor
 end
-local desaturated, color = rupeeColor()
+local desaturated, color = tinted(fullRupee)
 check(not desaturated and color[1] == 1 and color[2] == 1 and color[3] == 1, "mana rupees are blue")
 harness.setPowerType(Enum.PowerType.Energy, "ENERGY")
-desaturated, color = rupeeColor()
+desaturated, color = tinted(fullRupee)
 check(desaturated and color[1] == 1 and color[2] == 1 and color[3] == 0, "energy turns the rupees yellow")
+harness.setOption("rupees", 8)
+desaturated, color = tinted(harness.texturesNamed(rupeeRow, "rupee-full")[8])
+check(desaturated and color[3] == 0, "rupees added later take the energy color too")
+check(harness.shownTextures(rupeeRow, "rupee-full") == 8 and powerBar.width == 8 * 30, "8 rupees after the setting goes to 8")
+harness.setOption("rupees", 5)
+check(harness.shownTextures(rupeeRow, "rupee-full") == 5 and harness.shownTextures(powerBar, "rupee-empty") == 5,
+    "back to 5 rupees, the extra ones hidden")
 harness.setPowerType(harness.secret(3), harness.secret("ENERGY"))
-desaturated, color = rupeeColor()
+desaturated, color = tinted(fullRupee)
 check(not desaturated and color[3] == 1, "a secret power type shows blue rupees")
+
+-- Upright rupees.
+harness.setOption("uprightRupees", true)
+check(powerBar.width == 5 * 18 and rupeeRow.width == 5 * 18 and rupeeRow.height == 28, "upright rupees make a narrower, taller row")
+check(fullRupee.width == 16 and fullRupee.height == 28 and #fullRupee.texCoord == 4 and #emptyRupee.texCoord == 4,
+    "upright rupees show the art as drawn")
+local secondRupee = harness.texturesNamed(rupeeRow, "rupee-full")[2]
+check(#secondRupee.points == 1 and secondRupee.points[1][2] == 19, "upright rupees sit 18 apart")
+harness.setOption("uprightRupees", false)
+
+-- Rupee bar: one long rupee as wide as the hearts (less 8), its ends keep their shape.
+harness.setOption("rupeeBar", true)
+check(harness.shownTextures(rupeeRow, "rupee-full") == 0 and harness.shownTextures(powerBar, "rupee-empty") == 0,
+    "the rupee bar hides the rupees")
+check(harness.shownTextures(rupeeRow, "rupee-bar-full") == 3 and harness.shownTextures(powerBar, "rupee-bar-empty") == 3,
+    "the rupee bar shows in three parts")
+check(powerBar.width == 10 * 32 - 8 and powerBar.height == 16, "the rupee bar spans the hearts")
+local barParts = harness.texturesNamed(rupeeRow, "rupee-bar-full")
+check(barParts[1].width == 12 and barParts[2].width == 10 * 32 - 8 - 24 and barParts[3].width == 12
+    and barParts[3].points[#barParts[3].points][2] == 10 * 32 - 8 - 12, "the bar ends stay 12 wide, the middle stretches")
+check(barParts[2].desaturated == false, "the rupee bar is blue for mana")
+harness.setOption("rupeeBar", false)
+check(harness.shownTextures(rupeeRow, "rupee-full") == 5 and harness.shownTextures(rupeeRow, "rupee-bar-full") == 0,
+    "turning the rupee bar off brings the rupees back")
 
 -- Heart count and scale.
 harness.setOption("hearts", 5)

@@ -1,15 +1,19 @@
--- Heart Row: a row of hearts for health with 5 rupees for power under it, in place
+-- Heart Row: a row of hearts for health with rupees for power under it, in place
 -- of the game's player frame, and a gold and free bag slots counter.
 -- Files, in load order:
 --   Code/HeartRow.lua   saved settings, events, hiding the game's player frame
 --   Code/TextSize.lua   the text size slider (DevTools/luaSnippets/TextSize.lua)
 --   Code/Placement.lua  moving the hearts and the purse in Edit Mode
---   Code/Hearts.lua     the hearts and the rupees
+--   Code/Hearts.lua     the hearts
+--   Code/Rupees.lua     the rupees (or the rupee bar) for power
 --   Code/Purse.lua      the gold and free bag slots counter
 --   Code/Settings.lua   the settings page (Options > AddOns), /hrow
 local addonName, addon = ...
 
-local DEFAULTS = { gamePlayerFrame = false, hearts = 10, scale = 1, textSize = 12 }
+local DEFAULTS = {
+    gamePlayerFrame = false, hearts = 10, rupeeBar = false, rupees = 5, uprightRupees = false,
+    scale = 1, textSize = 12,
+}
 addon.DEFAULTS = DEFAULTS
 
 function addon.Settings()

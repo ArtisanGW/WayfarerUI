@@ -13,6 +13,14 @@ local function addSlider(category, key, label, tooltip, minimum, maximum, step, 
     Settings.SetOnValueChangedCallback(variableName, function() addon.LayoutHearts() end)
 end
 
+local function addCheckbox(category, key, label, tooltip)
+    local variableName = "HeartRow_" .. key
+    local setting = Settings.RegisterAddOnSetting(category, variableName, key, addon.Settings(),
+        Settings.VarType.Boolean, label, addon.DEFAULTS[key])
+    Settings.CreateCheckbox(category, setting, tooltip)
+    Settings.SetOnValueChangedCallback(variableName, function() addon.LayoutHearts() end)
+end
+
 function addon.RegisterSettings()
     if not (Settings and Settings.RegisterVerticalLayoutCategory and Settings.RegisterAddOnSetting) then return end
     local category = addon.SettingsGroup.Register("Interface", "Heart Row")
@@ -25,6 +33,11 @@ function addon.RegisterSettings()
     Settings.SetOnValueChangedCallback("HeartRow_gamePlayerFrame", function() addon.Refresh() end)
 
     addSlider(category, "hearts", "Hearts", "How many hearts your full health makes.", 3, 20, 1)
+
+    addCheckbox(category, "rupeeBar", "Rupee bar", "One long rupee for your power instead of a row of rupees.")
+    addSlider(category, "rupees", "Rupees", "How many rupees your full power makes (row of rupees).", 2, 10, 1)
+    addCheckbox(category, "uprightRupees", "Upright rupees", "Stands the rupees up. Off: they lie on their side.")
+
     addSlider(category, "scale", "Scale", "The size of the hearts.", 0.5, 2, 0.1,
         function(value) return string.format("%d%%", value * 100 + 0.5) end)
     addon.TextSize.AddSlider(category, "HeartRow_textSize", addon.Settings())

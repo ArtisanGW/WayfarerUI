@@ -25,6 +25,9 @@ local function newRegion()
         return point[1], point[2], point[3], point[4], point[5]
     end
     function region:SetWidth(width) self.width = width end
+    function region:SetHeight(height) self.height = height end
+    function region:SetSize(width, height) self.width, self.height = width, height end
+    function region:SetTexCoord(...) self.texCoord = { ... } end
     function region:SetScale(scale) self.scale = scale end
     function region:SetStatusBarColor(r, g, b, a) self.color = { r, g, b, a } end
     function region:SetVertexColor(r, g, b) self.vertexColor = { r, g, b } end
@@ -180,6 +183,13 @@ function harness.clip()
     for _, frame in ipairs(harness.frames) do
         if rawget(frame, "clipsChildren") then return frame end
     end
+end
+function harness.texturesNamed(frame, file)
+    local found = {}
+    for _, texture in ipairs(frame.textures) do
+        if rawget(texture, "texture") and texture.texture:find(file .. ".png", 1, true) then found[#found + 1] = texture end
+    end
+    return found
 end
 function harness.shownTextures(frame, file)
     local count = 0

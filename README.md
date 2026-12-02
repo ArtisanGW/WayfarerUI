@@ -1,17 +1,21 @@
 # Heart Row
 
-A row of hearts for your health with 5 rupees for your power under it, in
+A row of hearts for your health with rupees for your power under it, in
 place of the player frame, and a gold and free bag slots counter.
 
 Move both in Edit Mode: each shows a blue box to drag while Edit Mode is
 open. Each Edit Mode layout keeps its own positions.
 
 - Each heart is a share of your max health; the last one fills in part.
-- Each rupee is 20% of your power. Mana rupees are blue; rage, energy and
-  the others take their power color.
+- Your power shows as a row of rupees, each an equal share of it, or as one
+  long rupee bar. Mana is blue; rage, energy and the others take their power
+  color.
 - Settings (Options > AddOns > Interface > Heart Row, or `/hrow`):
   - Game player frame: shows the game's player frame instead of the hearts
   - Hearts: how many hearts your full health makes (3 to 20)
+  - Rupee bar: one long rupee instead of a row of rupees
+  - Rupees: how many rupees your full power makes (2 to 10)
+  - Upright rupees: stands the rupees up (off: they lie on their side)
   - Scale: the size of the hearts
   - Text size: the size of the gold and bags counter
 
@@ -20,6 +24,8 @@ open. Each Edit Mode layout keeps its own positions.
 The art is in `Code/Media/` (64x64 PNG with alpha):
 - `heart-full.png`, `heart-empty.png`
 - `rupee-full.png`, `rupee-empty.png` (32x64)
+- `rupee-bar-full.png`, `rupee-bar-empty.png` (128x32; the 24 pixels at each end keep
+  their shape, the middle stretches)
 - `coin.png`, `bag.png`
 
 Replace any of them with your own file of the same name. New or changed
