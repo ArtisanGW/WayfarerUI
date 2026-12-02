@@ -4,6 +4,6 @@
 
 - A row of hearts for your health in Guild Wars health red, in place of the player frame.
 - Under them, rupees for your power: a row of 2 to 10 rupees (on their side or standing up), or one long rupee bar. Blue for mana, the power color for rage, energy and the others.
-- A gold and free bag slots counter.
+- A gold and free bag slots counter. Under 10 gold it counts silver, under 10 silver copper.
 - Move both in Edit Mode; each layout keeps its own positions.
 - Settings: game player frame, number of hearts, rupee bar, number of rupees, upright rupees, scale, text size.

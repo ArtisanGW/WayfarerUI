@@ -26,7 +26,7 @@ The art is in `Code/Media/` (64x64 PNG with alpha):
 - `rupee-full.png`, `rupee-empty.png` (32x64)
 - `rupee-bar-full.png`, `rupee-bar-empty.png` (128x32; the 24 pixels at each end keep
   their shape, the middle stretches)
-- `coin.png`, `bag.png`
+- `coin-gold.png`, `coin-silver.png`, `coin-copper.png`, `bag.png`
 
 Replace any of them with your own file of the same name. New or changed
 image files show only after a full game restart, not a `/reload`.

@@ -1,12 +1,19 @@
--- The counter (bottom left until moved in Edit Mode): whole gold, and free bag slots. Its size
--- follows the text size setting.
+-- The counter (bottom left until moved in Edit Mode): your money in whole gold (under 10 gold, in
+-- whole silver; under 10 silver, in copper), and free bag slots. Its size follows the text size
+-- setting.
 local _, addon = ...
 
 local MEDIA = "Interface\\AddOns\\HeartRow\\Code\\Media\\"
 local ICON_SIZE = 24
-local COPPER_PER_GOLD = 10000
+-- Largest first: the purse shows the first coin you have at least 10 of (copper otherwise).
+local COINS = {
+    { file = "coin-gold", copper = COPPER_PER_GOLD },
+    { file = "coin-silver", copper = COPPER_PER_SILVER },
+    { file = "coin-copper", copper = 1 },
+}
+local SHOWN_FROM = 10
 
-local purseFrame, goldText, bagText
+local purseFrame, coinIcon, moneyText, bagText
 
 local function iconAndText(file, anchor)
     local icon = purseFrame:CreateTexture(nil, "ARTWORK")
@@ -19,11 +26,21 @@ local function iconAndText(file, anchor)
     end
     local text = purseFrame:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
     text:SetPoint("LEFT", icon, "RIGHT", 4, 0)
-    return text
+    return icon, text
+end
+
+local function largestCoin(money)
+    for _, coin in ipairs(COINS) do
+        if money >= SHOWN_FROM * coin.copper then return coin end
+    end
+    return COINS[#COINS]
 end
 
 local function updateCounts()
-    goldText:SetText(BreakUpLargeNumbers(math.floor(GetMoney() / COPPER_PER_GOLD)))
+    local money = GetMoney()
+    local coin = largestCoin(money)
+    coinIcon:SetTexture(MEDIA .. coin.file .. ".png")
+    moneyText:SetText(BreakUpLargeNumbers(math.floor(money / coin.copper)))
     bagText:SetText(C_Container.CalculateTotalNumberOfFreeBagSlots())
 end
 
@@ -34,8 +51,9 @@ function addon.ShowPurse()
     end
     purseFrame = CreateFrame("Frame", "HeartRowPurse", UIParent)
     purseFrame:SetSize(160, ICON_SIZE)
-    goldText = iconAndText("coin")
-    bagText = iconAndText("bag", goldText)
+    coinIcon, moneyText = iconAndText("coin-gold")
+    local _
+    _, bagText = iconAndText("bag", moneyText)
     purseFrame:RegisterEvent("PLAYER_MONEY")
     purseFrame:RegisterEvent("BAG_UPDATE_DELAYED")
     purseFrame:SetScript("OnEvent", updateCounts)

@@ -113,6 +113,7 @@ UnitPowerMax = function() return harness.maxPower end
 harness.money, harness.freeSlots = 0, 0
 GetMoney = function() return harness.money end
 C_Container = { CalculateTotalNumberOfFreeBagSlots = function() return harness.freeSlots end }
+COPPER_PER_SILVER, COPPER_PER_GOLD = 100, 10000
 BreakUpLargeNumbers = function(number)
     local text = tostring(number)
     repeat

@@ -120,12 +120,27 @@ check(harness.shownTextures(hearts, "heart-empty") == 12, "12 hearts after the s
 harness.setOption("scale", 1.5)
 check(hearts.scale == 1.5, "scale reaches the hearts")
 
--- Purse: whole gold and free slots, updated on the game's events.
+-- Purse: money in its largest coin and free slots, updated on the game's events.
 local purse = HeartRowPurse
-check(purse.fontStrings[1].text == "1,234" and purse.fontStrings[2].text == 17, "the purse shows whole gold and free slots")
+local function purseShows(text, coin)
+    return purse.fontStrings[1].text == text and #harness.texturesNamed(purse, coin) == 1
+end
+check(purseShows("1,234", "coin-gold") and purse.fontStrings[2].text == 17, "the purse shows whole gold and free slots")
 harness.money, harness.freeSlots = 25000, 3
 harness.fire("PLAYER_MONEY")
-check(purse.fontStrings[1].text == "2", "money changes reach the purse")
+check(purseShows("250", "coin-silver"), "money changes reach the purse; under 10 gold it shows whole silver")
+harness.money = 100000
+harness.fire("PLAYER_MONEY")
+check(purseShows("10", "coin-gold"), "from 10 gold, the purse shows whole gold")
+harness.money = 999
+harness.fire("PLAYER_MONEY")
+check(purseShows("999", "coin-copper"), "under 10 silver, the purse shows copper")
+harness.money = 1000
+harness.fire("PLAYER_MONEY")
+check(purseShows("10", "coin-silver"), "from 10 silver, the purse shows whole silver")
+harness.money = 0
+harness.fire("PLAYER_MONEY")
+check(purseShows("0", "coin-copper"), "no money shows 0 copper")
 harness.fire("BAG_UPDATE_DELAYED")
 check(purse.fontStrings[2].text == 3, "bag changes reach the purse")
 check(purse.scale == 1, "the purse is drawn at the picked text size")
