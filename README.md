@@ -12,7 +12,8 @@ layout keeps its own positions.
 
 - Each heart is a share of your max health; the last one fills in part.
 - Health and power fill in smoothly: the game adds them in ticks every 2
-  seconds, and each gain fills in over those 2 seconds. Losses show at once.
+  seconds, and each gain fills in until the next tick, at the ticks' own pace.
+  Losses show at once.
 - Your power shows as a row of rupees, each an equal share of it, or as one
   long rupee bar. Mana is blue, energy gold; rage and the others take their
   power color. In a druid form your mana rupees stay, the form's power beside them.

@@ -78,6 +78,25 @@ harness.fire("UNIT_POWER_FREQUENT", "player", "ENERGY")
 check(powerGlide.value == 0.25 and rawequal(powerBar.before.value, oldPower),
     "a change to a power not shown leaves the glide going")
 powerGlide.scripts.OnUpdate(powerGlide, 2)
+-- The glide lasts as long as the ticks' pace: changes 2.4 s apart make it 2.2 s (averaged with 2);
+-- a gap out of 1 to 3 s (a hit in a fight, a long wait) leaves it.
+harness.now = 100
+harness.health = harness.secret(520)
+harness.fire("UNIT_HEALTH", "player")
+harness.now = 102.4
+harness.health = harness.secret(540)
+harness.fire("UNIT_HEALTH", "player")
+healthGlide.scripts.OnUpdate(healthGlide, 1.1)
+check(math.abs(healthGlide.value - 0.5) < 1e-9, "a tick 2.4 s after the last one: the glide lasts 2.2 s")
+healthGlide.scripts.OnUpdate(healthGlide, 1.15)
+check(healthGlide.value == 1 and healthGlide.scripts.OnUpdate == nil, "and ends after 2.2 s")
+harness.now = 102.6
+harness.fire("UNIT_HEALTH", "player")
+harness.now = 110
+harness.fire("UNIT_HEALTH", "player")
+healthGlide.scripts.OnUpdate(healthGlide, 1.1)
+check(math.abs(healthGlide.value - 0.5) < 1e-9, "gaps of 0.2 s and 7.4 s leave the glide's pace")
+healthGlide.scripts.OnUpdate(healthGlide, 2)
 
 -- Power: 5 rupees on their side, each 20% of it, cut at the power fill's right edge.
 local rupeeRow = harness.fullRupeeRow()

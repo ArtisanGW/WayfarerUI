@@ -11,9 +11,13 @@ local MEDIA = "Interface\\AddOns\\HeartsAndRupees\\Code\\Media\\"
 local heartsFrame, healthBar, fullRow
 local emptyHearts, fullHearts = {}, {}
 
--- Health and power regenerate in ticks every 2 s on this client: a gain fills
--- in steadily over that time, done as the next tick lands.
+-- Health and power regenerate in ticks, about every 2 s on this client: a
+-- gain fills in steadily until the next tick lands. Each glide lasts as long
+-- as the ticks' pace, measured from the gaps between changes (each gap from 1
+-- to 3 s, averaged with the pace so far), so the fill neither stops nor jumps
+-- when a tick comes a little early or late.
 local GLIDE_SECONDS = 2
+local SHORTEST_TICK, LONGEST_TICK = 1, 3
 
 local function updateHealth(smooth)
     addon.SetCutValue(healthBar, UnitHealthMax("player"), UnitHealth("player"), smooth)
@@ -67,6 +71,8 @@ function addon.CreateCutRow(parent, height)
     glide:SetAllPoints()
     glide:SetMinMaxValues(0, 1)
     glide:SetValue(1)
+    -- The glide's length, and when the bar last changed (never yet).
+    glide.seconds, glide.lastChange = GLIDE_SECONDS, -math.huge
     bar.before, bar.glide = before, glide
 
     local clip = clipAt(bar, bar, bar:GetStatusBarTexture())
@@ -79,7 +85,7 @@ end
 
 local function moveGlide(glide, elapsed)
     glide.elapsed = glide.elapsed + elapsed
-    local share = math.min(glide.elapsed / GLIDE_SECONDS, 1)
+    local share = math.min(glide.elapsed / glide.seconds, 1)
     glide:SetValue(share)
     if share >= 1 then glide:SetScript("OnUpdate", nil) end
 end
@@ -92,7 +98,13 @@ function addon.SetCutValue(bar, maximum, value, smooth)
     if smooth then before:SetValue(bar:GetValue()) else before:SetValue(value) end
     bar:SetMinMaxValues(0, maximum)
     bar:SetValue(value)
-    glide.elapsed = smooth and 0 or GLIDE_SECONDS
+    if smooth then
+        local now = GetTime()
+        local gap = now - glide.lastChange
+        if gap >= SHORTEST_TICK and gap <= LONGEST_TICK then glide.seconds = (glide.seconds + gap) / 2 end
+        glide.lastChange = now
+    end
+    glide.elapsed = smooth and 0 or glide.seconds
     glide:SetValue(smooth and 0 or 1)
     glide:SetScript("OnUpdate", smooth and moveGlide or nil)
 end

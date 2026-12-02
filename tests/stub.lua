@@ -117,6 +117,9 @@ hooksecurefunc = function(object, name, hook)
 end
 PlayerFrame = newFrame("Button", UIParent)
 
+harness.now = 0
+GetTime = function() return harness.now end
+
 local inCombat = false
 InCombatLockdown = function() return inCombat end
 function harness.setCombat(value)
