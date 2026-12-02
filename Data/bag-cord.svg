@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <!-- White: the game tints it to the Cord color setting. Drawn over bag.svg. No outline: the tint would
        color it too. The hanging ends are grey, so they tint a shade darker than the band. -->
-  <g transform="translate(0 3)">
+  <g transform="translate(0 0)">
     <path d="M23 25 C27 27 37 27 42 25" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
     <path d="M42 26 C46 29 47 34 45 39 M43 26 C48 28 51 32 51 36" fill="none" stroke="#C8C8C8" stroke-width="4" stroke-linecap="round"/>
   </g>
