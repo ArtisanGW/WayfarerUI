@@ -1,14 +1,14 @@
--- Heart Row: a row of hearts for health with rupees for power under it, in place
+-- Hearts & Rupees: a row of hearts for health with rupees for power under it, in place
 -- of the game's player frame, and a gold and free bag slots counter.
 -- Files, in load order:
---   Code/HeartRow.lua   saved settings, events, hiding the game's player frame
+--   Code/HeartsAndRupees.lua   saved settings, events, hiding the game's player frame
 --   Code/TextSize.lua   the text size slider (DevTools/luaSnippets/TextSize.lua)
 --   Code/Placement.lua  moving the hearts and the purse in Edit Mode
 --   Code/Hearts.lua     the hearts
 --   Code/Rupees.lua     the rupees (or the rupee bar) for power
 --   Code/Purse.lua      the gold and free bag slots counter
 --   Code/InteractPrompt.lua  the button and word next to what you can interact with
---   Code/Settings.lua   the settings page (Options > AddOns), /hrow
+--   Code/Settings.lua   the settings page (Options > AddOns), /hrup
 local addonName, addon = ...
 
 local DEFAULTS = {
@@ -31,8 +31,8 @@ function addon.GoldShadeSuffix()
 end
 
 function addon.Settings()
-    HeartRowDB = HeartRowDB or {}
-    local settings = HeartRowDB
+    HeartsAndRupeesDB = HeartsAndRupeesDB or {}
+    local settings = HeartsAndRupeesDB
     for key, value in pairs(DEFAULTS) do
         if settings[key] == nil then settings[key] = value end
     end

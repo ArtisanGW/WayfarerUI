@@ -1,0 +1,19 @@
+## Interface: 16001
+## Title: Hearts & Rupees
+## Notes: A row of hearts for your health with rupees for your power under it, in place of the player frame, and a gold and free bag slots counter. Commands: /hrup.
+## Author: Artisan
+## Version: @project-version@
+## SavedVariables: HeartsAndRupeesDB
+## Category: Unreleased Interface
+## IconTexture: Interface\AddOns\HeartsAndRupees\Code\Media\icon-64.png
+## AddonCompartmentFunc: HeartsAndRupees_OnAddonCompartmentClick
+
+Code/SettingsGroup.lua
+Code/HeartsAndRupees.lua
+Code/TextSize.lua
+Code/Placement.lua
+Code/Hearts.lua
+Code/Rupees.lua
+Code/Purse.lua
+Code/InteractPrompt.lua
+Code/Settings.lua

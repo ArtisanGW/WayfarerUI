@@ -10,7 +10,7 @@ GPLv3
 
 A row of hearts for your health with rupees for your power under it, in place of the player frame, and a gold and free bag slots counter. Move both in Edit Mode.
 
-Settings (Options > AddOns > Interface > Heart Row, or /hrow):
+Settings (Options > AddOns > Interface > Hearts & Rupees, or /hrup):
 - Game player frame
 - Hearts
 - Rupee bar

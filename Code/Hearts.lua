@@ -7,7 +7,7 @@
 local _, addon = ...
 
 local HEART_SIZE = 32
-local MEDIA = "Interface\\AddOns\\HeartRow\\Code\\Media\\"
+local MEDIA = "Interface\\AddOns\\HeartsAndRupees\\Code\\Media\\"
 local heartsFrame, healthBar, fullRow
 local emptyHearts, fullHearts = {}, {}
 
@@ -67,7 +67,7 @@ function addon.LayoutHearts()
 end
 
 local function createHearts()
-    heartsFrame = CreateFrame("Frame", "HeartRowHearts", UIParent)
+    heartsFrame = CreateFrame("Frame", "HeartsAndRupeesHearts", UIParent)
 
     healthBar, fullRow = addon.CreateCutRow(heartsFrame, HEART_SIZE)
     healthBar:SetPoint("TOPLEFT")

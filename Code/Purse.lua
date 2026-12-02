@@ -4,7 +4,7 @@
 -- 14 with an outline, to read over any ground. Its size follows the text size setting.
 local _, addon = ...
 
-local MEDIA = "Interface\\AddOns\\HeartRow\\Code\\Media\\"
+local MEDIA = "Interface\\AddOns\\HeartsAndRupees\\Code\\Media\\"
 local ICON_SIZE = 24
 local ICON_TO_TEXT_GAP, COIN_GAP, BAG_GAP = 4, 6, 12
 local NUMBER_SIZE = 14
@@ -79,7 +79,7 @@ function addon.ShowPurse()
         updateCounts()
         return
     end
-    purseFrame = CreateFrame("Frame", "HeartRowPurse", UIParent)
+    purseFrame = CreateFrame("Frame", "HeartsAndRupeesPurse", UIParent)
     purseFrame:SetSize(160, ICON_SIZE)
     moneySlots = { iconAndText("coin-gold"), iconAndText("coin-silver") }
     bagSlot = iconAndText("bag")

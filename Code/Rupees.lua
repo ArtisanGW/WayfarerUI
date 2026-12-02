@@ -9,7 +9,7 @@
 -- (right after the mana row when the hearts are too short for both).
 local _, addon = ...
 
-local MEDIA = "Interface\\AddOns\\HeartRow\\Code\\Media\\"
+local MEDIA = "Interface\\AddOns\\HeartsAndRupees\\Code\\Media\\"
 -- A rupee is 16x28 standing up, 28x16 on its side (the default).
 local RUPEE_SHORT_SIDE, RUPEE_LONG_SIDE = 16, 28
 local RUPEE_GAP = 2
