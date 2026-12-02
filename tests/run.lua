@@ -66,25 +66,34 @@ check(rupeeClipPoint and rupeeClipPoint[2] == powerBar.statusBarTexture and rupe
     "full rupees are cut at the power fill's right edge")
 check(powerBar.color[4] == 0, "the power fill itself is see-through")
 
--- Mana keeps the blue art; other power types tint grey rupees in the game's color; a secret type counts as mana.
+-- Mana keeps the blue art; energy has its own gold art; other power types tint grey rupees in the
+-- game's color; a secret type counts as mana.
 local function tinted(texture)
     return texture.desaturated, texture.vertexColor
 end
+local function drawnAs(texture, file)
+    local color = texture.vertexColor
+    local ending = "\\" .. file .. ".png"
+    return texture.texture:sub(-#ending) == ending and not texture.desaturated
+        and color[1] == 1 and color[2] == 1 and color[3] == 1
+end
+check(drawnAs(fullRupee, "rupee-full") and drawnAs(emptyRupee, "rupee-empty"), "mana rupees are blue")
+harness.setPowerType(Enum.PowerType.Rage, "RAGE")
 local desaturated, color = tinted(fullRupee)
-check(not desaturated and color[1] == 1 and color[2] == 1 and color[3] == 1, "mana rupees are blue")
-harness.setPowerType(Enum.PowerType.Energy, "ENERGY")
-desaturated, color = tinted(fullRupee)
-check(desaturated and color[1] == 1 and color[2] == 1 and color[3] == 0, "energy turns the rupees yellow")
+check(desaturated and color[1] == 1 and color[3] == 0 and fullRupee.texture:find("rupee%-full%.png$"),
+    "rage tints the blue rupees red")
 desaturated, color = tinted(emptyRupee)
-check(desaturated and color[3] == 0, "energy turns the empty rupees yellow too")
+check(desaturated and color[3] == 0, "rage tints the empty rupees too")
+harness.setPowerType(Enum.PowerType.Energy, "ENERGY")
+check(drawnAs(fullRupee, "rupee-full-energy") and drawnAs(emptyRupee, "rupee-empty-energy"),
+    "energy shows its own gold rupees, full and empty")
 check(not harness.manaBar().shown, "no mana row for a class without forms")
 harness.setOption("rupees", 3)
 check(harness.shownTextures(rupeeRow, "rupee-full") == 3 and harness.shownTextures(powerBar, "rupee-empty") == 3,
     "3 rupees after the setting goes to 3, the extra ones hidden")
 harness.setOption("rupees", 5)
-desaturated, color = tinted(harness.texturesNamed(rupeeRow, "rupee-full")[5])
-check(desaturated and color[3] == 0 and harness.shownTextures(rupeeRow, "rupee-full") == 5,
-    "back to 5 rupees, in the energy color")
+check(drawnAs(harness.texturesNamed(rupeeRow, "rupee-full-energy")[5], "rupee-full-energy")
+    and harness.shownTextures(rupeeRow, "rupee-full") == 5, "back to 5 rupees, in the energy gold")
 harness.setOption("rupees", 10)
 check(HeartRowDB.rupees == 5 and harness.shownTextures(rupeeRow, "rupee-full") == 5,
     "10 rupees saved by an earlier build come back as 5")

@@ -8,8 +8,8 @@ open. Each Edit Mode layout keeps its own positions.
 
 - Each heart is a share of your max health; the last one fills in part.
 - Your power shows as a row of rupees, each an equal share of it, or as one
-  long rupee bar. Mana is blue; rage, energy and the others take their power
-  color. In a druid form your mana rupees stay, the form's power beside them.
+  long rupee bar. Mana is blue, energy gold; rage and the others take their
+  power color. In a druid form your mana rupees stay, the form's power beside them.
 - Settings (Options > AddOns > Interface > Heart Row, or `/hrow`):
   - Game player frame: shows the game's player frame instead of the hearts
   - Hearts: how many hearts your full health makes (3 to 20)
@@ -26,6 +26,7 @@ open. Each Edit Mode layout keeps its own positions.
 The art is in `Code/Media/` (64x64 PNG with alpha):
 - `heart-full.png`, `heart-empty.png`
 - `rupee-full.png`, `rupee-empty.png` (32x64)
+- the same four ending in `-energy` for energy (gold)
 - `rupee-bar-full.png`, `rupee-bar-empty.png` (128x32; the 24 pixels at each end keep
   their shape, the middle stretches)
 - `coin-gold.png`, `coin-silver.png`, `coin-copper.png`, `bag.png`

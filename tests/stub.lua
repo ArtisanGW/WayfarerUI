@@ -96,8 +96,8 @@ function harness.setCombat(value)
 end
 geterrorhandler = function() return error end
 
-Enum = { PowerType = { Mana = 0, Energy = 3 } }
-PowerBarColor = { MANA = { r = 0, g = 0, b = 1 }, ENERGY = { r = 1, g = 1, b = 0 } }
+Enum = { PowerType = { Mana = 0, Rage = 1, Energy = 3 } }
+PowerBarColor = { MANA = { r = 0, g = 0, b = 1 }, RAGE = { r = 1, g = 0, b = 0 }, ENERGY = { r = 1, g = 1, b = 0 } }
 local powerType, powerToken = Enum.PowerType.Mana, "MANA"
 UnitPowerType = function() return powerType, powerToken end
 function harness.setPowerType(value, token)

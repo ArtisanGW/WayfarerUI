@@ -1,5 +1,6 @@
 -- The power under the hearts: a row of rupees (2 to 5, each an equal share
--- of max power, on their side or standing up) or one long rupee bar. Empty
+-- of max power, on their side or standing up) or one long rupee bar. Mana is
+-- blue, energy gold (its own art), the others tinted in the game's power color. Empty
 -- art under full art; the full art is cut at the right edge of an unseen
 -- power StatusBar's fill, like the hearts. Power values can be secret on this
 -- client: they go straight to the StatusBar, never compared or computed.
@@ -22,6 +23,8 @@ local HEARTS_MARGIN = 4
 local ROW_GAP = 12
 -- Classes whose forms swap mana for another power, the mana still there.
 local MANA_KEPT_IN_FORMS = { DRUID = true }
+-- Powers with their own art (file name ending); the others tint the blue art.
+local POWER_ART = { ENERGY = "-energy" }
 
 local heartsHealthBar
 -- powerRow: the power shown now; manaRow: mana while a form shows another power.
@@ -32,20 +35,22 @@ local function isSecret(value)
     return issecretvalue ~= nil and issecretvalue(value)
 end
 
--- Other power types turn the art grey and tint it with their color: the full
--- and the empty art alike, so both move from the blue the same way.
-local function tint(texture, color)
-    texture:SetDesaturated(color ~= nil)
-    if color then
-        texture:SetVertexColor(color.r, color.g, color.b)
+-- A row's art: its own files for a power in POWER_ART; else the blue art,
+-- turned grey and tinted with the power's color (nil: blue as drawn). Full and
+-- empty art alike, so both move from the blue the same way.
+local function paint(texture, row)
+    texture:SetTexture(MEDIA .. texture.artName .. row.art .. ".png")
+    texture:SetDesaturated(row.color ~= nil)
+    if row.color then
+        texture:SetVertexColor(row.color.r, row.color.g, row.color.b)
     else
         texture:SetVertexColor(1, 1, 1)
     end
 end
 
-local function tintRow(row)
+local function paintRow(row)
     for _, list in ipairs({ row.emptyRupees, row.fullRupees, row.emptyBarParts, row.fullBarParts }) do
-        for _, texture in ipairs(list) do tint(texture, row.color) end
+        for _, texture in ipairs(list) do paint(texture, row) end
     end
 end
 
@@ -54,11 +59,13 @@ function addon.UpdatePowerColor()
     local _, powerToken = UnitPowerType("player")
     local _, class = UnitClass("player")
     local notMana = not isSecret(powerToken) and powerToken ~= "MANA"
-    powerRow.color = nil
-    if notMana and PowerBarColor and PowerBarColor[powerToken] then
+    powerRow.art, powerRow.color = "", nil
+    if notMana and POWER_ART[powerToken] then
+        powerRow.art = POWER_ART[powerToken]
+    elseif notMana and PowerBarColor and PowerBarColor[powerToken] then
         powerRow.color = PowerBarColor[powerToken]
     end
-    tintRow(powerRow)
+    paintRow(powerRow)
     local wasBeside = manaBeside
     manaBeside = notMana and MANA_KEPT_IN_FORMS[class] == true
     if manaBeside ~= wasBeside then addon.LayoutHearts() end
@@ -77,9 +84,9 @@ local function rupeeTexture(row, list, index, parent, file, layer)
     local texture = list[index]
     if not texture then
         texture = parent:CreateTexture(nil, layer)
-        texture:SetTexture(MEDIA .. file .. ".png")
+        texture.artName = file
         list[index] = texture
-        tint(texture, row.color)
+        paint(texture, row)
     end
     return texture
 end
@@ -97,10 +104,11 @@ local function placeRupee(texture, index, width, height, upright)
 end
 
 -- Left end, middle, right end.
-local function createBarParts(list, parent, file, layer)
+local function createBarParts(row, list, parent, file, layer)
     for index = 1, 3 do
         local texture = parent:CreateTexture(nil, layer)
-        texture:SetTexture(MEDIA .. file .. ".png")
+        texture.artName = file
+        paint(texture, row)
         texture:SetHeight(BAR_HEIGHT)
         list[index] = texture
     end
@@ -124,10 +132,10 @@ local function showAll(list, shown)
 end
 
 local function createRow(parent)
-    local row = { emptyRupees = {}, fullRupees = {}, emptyBarParts = {}, fullBarParts = {} }
+    local row = { emptyRupees = {}, fullRupees = {}, emptyBarParts = {}, fullBarParts = {}, art = "" }
     row.powerBar, row.fullRow = addon.CreateCutRow(parent, BAR_HEIGHT)
-    createBarParts(row.emptyBarParts, row.powerBar, "rupee-bar-empty", "BACKGROUND")
-    createBarParts(row.fullBarParts, row.fullRow, "rupee-bar-full", "ARTWORK")
+    createBarParts(row, row.emptyBarParts, row.powerBar, "rupee-bar-empty", "BACKGROUND")
+    createBarParts(row, row.fullBarParts, row.fullRow, "rupee-bar-full", "ARTWORK")
     return row
 end
 
