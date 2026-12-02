@@ -26,9 +26,9 @@ open. Each Edit Mode layout keeps its own positions.
 The art is in `Code/Media/` (64x64 PNG with alpha):
 - `heart-full.png`, `heart-empty.png`
 - `rupee-full.png`, `rupee-empty.png` (32x64)
-- the same four ending in `-energy` for energy (gold)
 - `rupee-bar-full.png`, `rupee-bar-empty.png` (128x32; the 24 pixels at each end keep
   their shape, the middle stretches)
+- the same four rupee files ending in `-energy`: energy (gold)
 - `coin-gold.png`, `coin-silver.png`, `coin-copper.png`, `bag.png`
 
 Replace any of them with your own file of the same name. New or changed
