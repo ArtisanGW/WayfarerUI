@@ -8,7 +8,7 @@ GPLv3
 
 # Description
 
-A row of hearts for your health with a power bar under it, in place of the player frame, and a gold and free bag slots counter. Move both in Edit Mode.
+A row of hearts for your health with 5 rupees for your power under it, in place of the player frame, and a gold and free bag slots counter. Move both in Edit Mode.
 
 Settings (Options > AddOns > Interface > Heart Row, or /hrow):
 - Game player frame

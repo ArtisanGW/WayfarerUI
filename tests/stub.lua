@@ -27,6 +27,8 @@ local function newRegion()
     function region:SetWidth(width) self.width = width end
     function region:SetScale(scale) self.scale = scale end
     function region:SetStatusBarColor(r, g, b, a) self.color = { r, g, b, a } end
+    function region:SetVertexColor(r, g, b) self.vertexColor = { r, g, b } end
+    function region:SetDesaturated(desaturated) self.desaturated = desaturated end
     return setmetatable(region, { __index = function() return function() end end })
 end
 
@@ -189,6 +191,16 @@ end
 function harness.fullRow()
     for _, frame in ipairs(harness.frames) do
         if frame.parent == harness.clip() then return frame end
+    end
+end
+function harness.rupeeClip()
+    for _, frame in ipairs(harness.frames) do
+        if rawget(frame, "clipsChildren") and frame.parent == harness.powerBar() then return frame end
+    end
+end
+function harness.fullRupeeRow()
+    for _, frame in ipairs(harness.frames) do
+        if frame.parent == harness.rupeeClip() then return frame end
     end
 end
 

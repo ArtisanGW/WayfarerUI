@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="420" viewBox="0 0 512 420"><rect width="512" height="420" fill="#3a3f36"/>
+<g transform="translate(0,0)"><path d="M32 54 C20 45 8 36 8 24 C8 16 14 11 21 11 C26 11 30 14 32 18 C34 14 38 11 43 11 C50 11 56 16 56 24 C56 36 44 45 32 54 Z" fill="#D11919" stroke="#15202E" stroke-width="5" stroke-linejoin="round"/><path d="M16 23 C16 19 19 17 22 17" fill="none" stroke="#DA4545" stroke-width="4" stroke-linecap="round"/></g>
+<g transform="translate(64,0)"><path d="M32 54 C20 45 8 36 8 24 C8 16 14 11 21 11 C26 11 30 14 32 18 C34 14 38 11 43 11 C50 11 56 16 56 24 C56 36 44 45 32 54 Z" fill="#D11919" stroke="#15202E" stroke-width="5" stroke-linejoin="round"/><path d="M16 23 C16 19 19 17 22 17" fill="none" stroke="#DA4545" stroke-width="4" stroke-linecap="round"/></g>
+<g transform="translate(128,0)"><path d="M32 54 C20 45 8 36 8 24 C8 16 14 11 21 11 C26 11 30 14 32 18 C34 14 38 11 43 11 C50 11 56 16 56 24 C56 36 44 45 32 54 Z" fill="#D11919" stroke="#15202E" stroke-width="5" stroke-linejoin="round"/><path d="M16 23 C16 19 19 17 22 17" fill="none" stroke="#DA4545" stroke-width="4" stroke-linecap="round"/></g>
+<g transform="translate(192,0)"><path d="M32 54 C20 45 8 36 8 24 C8 16 14 11 21 11 C26 11 30 14 32 18 C34 14 38 11 43 11 C50 11 56 16 56 24 C56 36 44 45 32 54 Z" fill="#D11919" stroke="#15202E" stroke-width="5" stroke-linejoin="round"/><path d="M16 23 C16 19 19 17 22 17" fill="none" stroke="#DA4545" stroke-width="4" stroke-linecap="round"/></g>
+<g transform="translate(256,0)"><path d="M32 54 C20 45 8 36 8 24 C8 16 14 11 21 11 C26 11 30 14 32 18 C34 14 38 11 43 11 C50 11 56 16 56 24 C56 36 44 45 32 54 Z" fill="#D11919" stroke="#15202E" stroke-width="5" stroke-linejoin="round"/><path d="M16 23 C16 19 19 17 22 17" fill="none" stroke="#DA4545" stroke-width="4" stroke-linecap="round"/></g>
+<g transform="translate(320,0)"><path d="M32 54 C20 45 8 36 8 24 C8 16 14 11 21 11 C26 11 30 14 32 18 C34 14 38 11 43 11 C50 11 56 16 56 24 C56 36 44 45 32 54 Z" fill="#D11919" stroke="#15202E" stroke-width="5" stroke-linejoin="round"/><path d="M16 23 C16 19 19 17 22 17" fill="none" stroke="#DA4545" stroke-width="4" stroke-linecap="round"/></g>
+<g transform="translate(384,0)"><path d="M32 54 C20 45 8 36 8 24 C8 16 14 11 21 11 C26 11 30 14 32 18 C34 14 38 11 43 11 C50 11 56 16 56 24 C56 36 44 45 32 54 Z" fill="#D11919" stroke="#15202E" stroke-width="5" stroke-linejoin="round"/><path d="M16 23 C16 19 19 17 22 17" fill="none" stroke="#DA4545" stroke-width="4" stroke-linecap="round"/></g>
+<g transform="translate(448,0)"><path d="M32 54 C20 45 8 36 8 24 C8 16 14 11 21 11 C26 11 30 14 32 18 C34 14 38 11 43 11 C50 11 56 16 56 24 C56 36 44 45 32 54 Z" fill="#D11919" stroke="#15202E" stroke-width="5" stroke-linejoin="round"/><path d="M16 23 C16 19 19 17 22 17" fill="none" stroke="#DA4545" stroke-width="4" stroke-linecap="round"/></g>
+<text x="8" y="92" font-family="sans-serif" font-size="16" fill="#ddd">A: rupee blue, full</text>
+<polygon points="8,114 22,100 490,100 504,114 490,128 22,128" fill="#15202E" fill-opacity="0.75"/>
+<clipPath id="c100"><rect x="0" y="0" width="504" height="1000"/></clipPath>
+<g clip-path="url(#c100)">
+<polygon points="8,114 22,100 490,100 504,114 490,128 22,128" fill="#3E8FE8"/>
+<polygon points="22,100 490,100 480,108 32,108" fill="#9FD0FF"/>
+<polygon points="32,120 480,120 490,128 22,128" fill="#1C5DB0"/>
+<polygon points="8,114 22,100 32,108 32,120 22,128" fill="#9FD0FF" fill-opacity="0.6"/>
+<polygon points="504,114 490,100 480,108 480,120 490,128" fill="#1C5DB0"/>
+<path d="M42 105 L98 105" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="3" stroke-linecap="round"/>
+</g>
+<polygon points="8,114 22,100 490,100 504,114 490,128 22,128" fill="none" stroke="#15202E" stroke-width="4" stroke-linejoin="round"/>
+<text x="8" y="162" font-family="sans-serif" font-size="16" fill="#ddd">A: rupee blue, 60%</text>
+<polygon points="8,184 22,170 490,170 504,184 490,198 22,198" fill="#15202E" fill-opacity="0.75"/>
+<clipPath id="c170"><rect x="0" y="0" width="308" height="1000"/></clipPath>
+<g clip-path="url(#c170)">
+<polygon points="8,184 22,170 490,170 504,184 490,198 22,198" fill="#3E8FE8"/>
+<polygon points="22,170 490,170 480,178 32,178" fill="#9FD0FF"/>
+<polygon points="32,190 480,190 490,198 22,198" fill="#1C5DB0"/>
+<polygon points="8,184 22,170 32,178 32,190 22,198" fill="#9FD0FF" fill-opacity="0.6"/>
+<polygon points="504,184 490,170 480,178 480,190 490,198" fill="#1C5DB0"/>
+<path d="M42 175 L98 175" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="3" stroke-linecap="round"/>
+</g>
+<polygon points="8,184 22,170 490,170 504,184 490,198 22,198" fill="none" stroke="#15202E" stroke-width="4" stroke-linejoin="round"/>
+<text x="8" y="262" font-family="sans-serif" font-size="16" fill="#ddd">B: Guild Wars blue as the body, full</text>
+<polygon points="8,284 22,270 490,270 504,284 490,298 22,298" fill="#15202E" fill-opacity="0.75"/>
+<clipPath id="c270"><rect x="0" y="0" width="504" height="1000"/></clipPath>
+<g clip-path="url(#c270)">
+<polygon points="8,284 22,270 490,270 504,284 490,298 22,298" fill="#1E5E98"/>
+<polygon points="22,270 490,270 480,278 32,278" fill="#5C9BD4"/>
+<polygon points="32,290 480,290 490,298 22,298" fill="#123C66"/>
+<polygon points="8,284 22,270 32,278 32,290 22,298" fill="#5C9BD4" fill-opacity="0.6"/>
+<polygon points="504,284 490,270 480,278 480,290 490,298" fill="#123C66"/>
+<path d="M42 275 L98 275" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="3" stroke-linecap="round"/>
+</g>
+<polygon points="8,284 22,270 490,270 504,284 490,298 22,298" fill="none" stroke="#15202E" stroke-width="4" stroke-linejoin="round"/>
+<text x="8" y="332" font-family="sans-serif" font-size="16" fill="#ddd">B: Guild Wars blue as the body, 60%</text>
+<polygon points="8,354 22,340 490,340 504,354 490,368 22,368" fill="#15202E" fill-opacity="0.75"/>
+<clipPath id="c340"><rect x="0" y="0" width="308" height="1000"/></clipPath>
+<g clip-path="url(#c340)">
+<polygon points="8,354 22,340 490,340 504,354 490,368 22,368" fill="#1E5E98"/>
+<polygon points="22,340 490,340 480,348 32,348" fill="#5C9BD4"/>
+<polygon points="32,360 480,360 490,368 22,368" fill="#123C66"/>
+<polygon points="8,354 22,340 32,348 32,360 22,368" fill="#5C9BD4" fill-opacity="0.6"/>
+<polygon points="504,354 490,340 480,348 480,360 490,368" fill="#123C66"/>
+<path d="M42 345 L98 345" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="3" stroke-linecap="round"/>
+</g>
+<polygon points="8,354 22,340 490,340 504,354 490,368 22,368" fill="none" stroke="#15202E" stroke-width="4" stroke-linejoin="round"/>
+</svg>

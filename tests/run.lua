@@ -47,12 +47,29 @@ harness.power = harness.secret(100)
 harness.fire("UNIT_POWER_FREQUENT", "player", "MANA")
 check(rawequal(powerBar.value, harness.power), "a power change reaches the bar")
 
--- Mana is Guild Wars blue; other power types take the game's color; a secret type counts as mana.
-check(math.abs(powerBar.color[1] - 0.12) < 0.01 and math.abs(powerBar.color[3] - 0.60) < 0.01, "mana is Guild Wars blue")
+-- Power: 5 rupees, each 20% of it, cut at the power fill's right edge.
+local rupeeRow = harness.fullRupeeRow()
+check(harness.shownTextures(powerBar, "rupee-empty") == 5, "5 empty rupees")
+check(rupeeRow and harness.shownTextures(rupeeRow, "rupee-full") == 5, "5 full rupees")
+check(powerBar.width == 5 * 18 and rupeeRow.width == 5 * 18, "the power bar spans the 5 rupees")
+local rupeeClipPoint = harness.rupeeClip().points[2]
+check(rupeeClipPoint and rupeeClipPoint[2] == powerBar.statusBarTexture and rupeeClipPoint[3] == "BOTTOMRIGHT",
+    "full rupees are cut at the power fill's right edge")
+check(powerBar.color[4] == 0, "the power fill itself is see-through")
+
+-- Mana keeps the blue art; other power types tint grey rupees in the game's color; a secret type counts as mana.
+local function rupeeColor()
+    local rupee = rupeeRow.textures[1]
+    return rupee.desaturated, rupee.vertexColor
+end
+local desaturated, color = rupeeColor()
+check(not desaturated and color[1] == 1 and color[2] == 1 and color[3] == 1, "mana rupees are blue")
 harness.setPowerType(Enum.PowerType.Energy, "ENERGY")
-check(powerBar.color[1] == 1 and powerBar.color[2] == 1 and powerBar.color[3] == 0, "energy colors the bar yellow")
+desaturated, color = rupeeColor()
+check(desaturated and color[1] == 1 and color[2] == 1 and color[3] == 0, "energy turns the rupees yellow")
 harness.setPowerType(harness.secret(3), harness.secret("ENERGY"))
-check(math.abs(powerBar.color[3] - 0.60) < 0.01, "a secret power type colors the bar as mana")
+desaturated, color = rupeeColor()
+check(not desaturated and color[3] == 1, "a secret power type shows blue rupees")
 
 -- Heart count and scale.
 harness.setOption("hearts", 5)
