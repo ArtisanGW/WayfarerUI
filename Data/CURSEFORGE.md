@@ -23,3 +23,4 @@ Settings (Options > AddOns > Interface > Hearts & Rupees, or /hrup):
 - Coin icons first
 - Bag icon last
 - Cord color
+- Ruffled bag

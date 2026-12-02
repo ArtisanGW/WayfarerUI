@@ -58,6 +58,8 @@ function addon.RegisterSettings()
         addon.ShowPurse)
     addSlider(category, "cordColor", "Cord color", "The color of the bag cord.", 1, #addon.CORD_COLORS, 1,
         function(value) return addon.CORD_COLORS[value].name end, addon.ShowPurse)
+    addCheckbox(category, "ruffledBag", "Ruffled bag", "Gives the bag a ruffled top. Off: a rounded top.",
+        addon.ShowPurse)
 
 end
 

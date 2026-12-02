@@ -14,7 +14,7 @@ local addonName, addon = ...
 local DEFAULTS = {
     gamePlayerFrame = false, hearts = 10, rupeeBar = false, rupees = 5, uprightRupees = false,
     scale = 1, textSize = 12, coinIconsFirst = false, bagIconLast = false, goldShade = 1,
-    interactPrompt = false, cordColor = 1,
+    interactPrompt = false, cordColor = 1, ruffledBag = false,
 }
 addon.DEFAULTS = DEFAULTS
 addon.MOST_RUPEES = 5

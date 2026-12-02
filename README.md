@@ -30,6 +30,7 @@ layout keeps its own positions.
   - Coin icons first: each coin before its number (off: after it)
   - Bag icon last: the bag after the free slots number (off: before it)
   - Cord color: the bag cord in Guild Wars colors: purple, red, blue, gold or green
+  - Ruffled bag: the bag with a ruffled top (off: a rounded top)
 
 ## Your own art
 
@@ -40,7 +41,7 @@ The art is in `Code/Media/` (64x64 PNG with alpha):
   their shape, the middle stretches)
 - the same four rupee files ending in `-energy`: energy (gold); `-energy-amber` and
   `-energy-pale` for the other gold shades, as `coin-gold-amber.png` and `coin-gold-pale.png`
-- `coin-gold.png`, `coin-silver.png`, `coin-copper.png`, `bag.png`
+- `coin-gold.png`, `coin-silver.png`, `coin-copper.png`, `bag.png`, `bag-ruffle.png` (the bag with a ruffled top)
 - `bag-cord.png`: the cord over the bag, white (the game tints it to the Cord color)
 
 Replace any of them with your own file of the same name. New or changed

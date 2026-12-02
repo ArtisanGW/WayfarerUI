@@ -2,7 +2,8 @@
 -- and silver; under 1 gold, silver and copper; under 1 silver, copper), and free bag slots. Each
 -- number reads before its coin and after the bag icon; two settings swap those sides. Numbers are
 -- 14 with an outline, to read over any ground. Its size follows the text size setting. The bag
--- cord is its own white texture over the bag, tinted to the Cord color setting.
+-- cord is its own white texture over the bag, tinted to the Cord color setting. The bag has a
+-- rounded top, or a ruffled one (Ruffled bag setting).
 local _, addon = ...
 
 local MEDIA = "Interface\\AddOns\\HeartsAndRupees\\Code\\Media\\"
@@ -72,6 +73,7 @@ local function updateCounts()
     end
     local cord = addon.CORD_COLORS[settings.cordColor] or addon.CORD_COLORS[1]
     bagSlot.cord:SetVertexColor(unpack(cord.color))
+    bagSlot.icon:SetTexture(MEDIA .. (settings.ruffledBag and "bag-ruffle" or "bag") .. ".png")
     bagSlot.text:SetText(C_Container.CalculateTotalNumberOfFreeBagSlots())
     table.insert(row, { slot = bagSlot, gap = BAG_GAP, iconFirst = not settings.bagIconLast })
     placeInRow(row)

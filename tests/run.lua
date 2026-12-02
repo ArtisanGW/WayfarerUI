@@ -15,7 +15,7 @@ harness.load()
 check(HeartsAndRupeesDB.gamePlayerFrame == false and HeartsAndRupeesDB.hearts == 10 and HeartsAndRupeesDB.scale == 1
     and HeartsAndRupeesDB.textSize == 12 and HeartsAndRupeesDB.rupeeBar == false and HeartsAndRupeesDB.rupees == 5
     and HeartsAndRupeesDB.uprightRupees == false and HeartsAndRupeesDB.coinIconsFirst == false and HeartsAndRupeesDB.bagIconLast == false and HeartsAndRupeesDB.goldShade == 1
-    and HeartsAndRupeesDB.cordColor == 1,
+    and HeartsAndRupeesDB.cordColor == 1 and HeartsAndRupeesDB.ruffledBag == false,
     "defaults: hearts on, 10 hearts, 5 rupees on their side, scale 100%, text 12")
 
 -- The game's player frame goes under a hidden frame; the hearts show.
@@ -293,6 +293,15 @@ check(cord.vertexColor[1] == 0.82 and cord.vertexColor[2] == 0.10, "Cord color 2
 harness.setOption("cordColor", 9)
 check(cord.vertexColor[1] == 0.56, "an unknown cord color shows purple")
 harness.setOption("cordColor", 1)
+local function bagIs(file)
+    local ending = "\\" .. file .. ".png"
+    return purse.textures[3].texture:sub(-#ending) == ending
+end
+check(bagIs("bag"), "the bag has a rounded top by default")
+harness.setOption("ruffledBag", true)
+check(bagIs("bag-ruffle"), "Ruffled bag: the ruffled bag")
+harness.setOption("ruffledBag", false)
+check(bagIs("bag"), "Ruffled bag off: the rounded bag again")
 check(purse.scale == 1, "the purse is drawn at the picked text size")
 
 -- Game player frame on: the frame comes back, the hearts go.

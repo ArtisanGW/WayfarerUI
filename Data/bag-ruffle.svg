@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <path id="body" d="M23 24 C13 30 7 38 7 47 C7 56 17 60 32 60 C47 60 57 56 57 47 C57 38 51 30 41 24 Z"/>
+    <path id="neck" d="M24 25 C21 20 16 14 15 7 C18 5 20 8 22 5 C24 3 26 7 28 4 C30 2 31 6 33 4 C35 2 36 6 38 4 C40 6 42 3 44 5 C46 7 47 4 49 7 C48 14 43 20 40 25 Z"/>
+    <clipPath id="bodyClip"><use href="#body"/></clipPath>
+    <clipPath id="neckClip"><use href="#neck"/></clipPath>
+  </defs>
+
+  <use href="#body" fill="#D9B48F"/>
+  <g clip-path="url(#bodyClip)">
+    <path d="M41 24 C51 30 57 38 57 47 C57 56 47 60 32 60 C44 56 50 50 50 43 C50 36 45 30 37 24 Z" fill="#B88E68"/>
+    <path d="M27 30 C24 36 22 40 22 44" fill="none" stroke="#B88E68" stroke-width="3" stroke-linecap="round"/>
+    <path d="M37 30 C40 36 42 40 42 44" fill="none" stroke="#9C7553" stroke-width="3" stroke-linecap="round"/>
+    <path d="M32 31 L32 37" fill="none" stroke="#B88E68" stroke-width="3" stroke-linecap="round"/>
+    <path d="M12 50 C22 55 42 55 52 50" fill="none" stroke="#8A6546" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="3 3.5"/>
+    <path d="M14 44 C14 38 17 33 21 30" fill="none" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <use href="#body" fill="none" stroke="#15202E" stroke-width="5" stroke-linejoin="round"/>
+
+  <use href="#neck" fill="#D9B48F"/>
+  <g clip-path="url(#neckClip)">
+    <path d="M38 4 C40 6 42 3 44 5 C46 7 47 4 49 7 C48 14 43 20 40 25 L35 25 C39 19 41 12 38 4 Z" fill="#B88E68"/>
+    <path d="M27 11 L28.5 22 M33 11 L32.5 22" stroke="#B88E68" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+  <use href="#neck" fill="none" stroke="#15202E" stroke-width="5" stroke-linejoin="round"/>
+</svg>
