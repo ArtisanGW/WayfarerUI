@@ -60,6 +60,7 @@ function addon.UpdatePowerColor()
     local _, class = UnitClass("player")
     local notMana = not isSecret(powerToken) and powerToken ~= "MANA"
     powerRow.art, powerRow.color = "", nil
+    powerRow.token = not isSecret(powerToken) and powerToken or nil
     if notMana and POWER_ART[powerToken] then
         powerRow.art = POWER_ART[powerToken] .. addon.GoldShadeSuffix()
     elseif notMana and PowerBarColor and PowerBarColor[powerToken] then
@@ -71,12 +72,22 @@ function addon.UpdatePowerColor()
     if manaBeside ~= wasBeside then addon.LayoutHearts() end
 end
 
-function addon.UpdatePower()
-    powerRow.powerBar:SetMinMaxValues(0, UnitPowerMax("player"))
-    powerRow.powerBar:SetValue(UnitPower("player"))
-    if manaBeside then
-        manaRow.powerBar:SetMinMaxValues(0, UnitPowerMax("player", Enum.PowerType.Mana))
-        manaRow.powerBar:SetValue(UnitPower("player", Enum.PowerType.Mana))
+-- Whether a change to the power named changedToken is one a row shows (a row
+-- or token not known, nil or secret, counts as shown).
+local function rowShows(rowToken, changedToken)
+    if rowToken == nil or changedToken == nil or isSecret(changedToken) then return true end
+    return rowToken == changedToken
+end
+
+-- smooth: a change glides in (SetCutValue). changedToken: the power that
+-- changed; only its row is set, so a mana tick doesn't end an energy glide.
+function addon.UpdatePower(smooth, changedToken)
+    if rowShows(powerRow.token, changedToken) then
+        addon.SetCutValue(powerRow.powerBar, UnitPowerMax("player"), UnitPower("player"), smooth)
+    end
+    if manaBeside and rowShows("MANA", changedToken) then
+        addon.SetCutValue(manaRow.powerBar, UnitPowerMax("player", Enum.PowerType.Mana),
+            UnitPower("player", Enum.PowerType.Mana), smooth)
     end
 end
 

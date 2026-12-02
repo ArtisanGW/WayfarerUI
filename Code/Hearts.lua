@@ -11,9 +11,12 @@ local MEDIA = "Interface\\AddOns\\HeartsAndRupees\\Code\\Media\\"
 local heartsFrame, healthBar, fullRow
 local emptyHearts, fullHearts = {}, {}
 
-local function updateHealth()
-    healthBar:SetMinMaxValues(0, UnitHealthMax("player"))
-    healthBar:SetValue(UnitHealth("player"))
+-- Health and power regenerate in ticks every 2 s on this client: a gain fills
+-- in steadily over that time, done as the next tick lands.
+local GLIDE_SECONDS = 2
+
+local function updateHealth(smooth)
+    addon.SetCutValue(healthBar, UnitHealthMax("player"), UnitHealth("player"), smooth)
 end
 
 local function heartTexture(list, index, parent, file, layer)
@@ -28,23 +31,70 @@ local function heartTexture(list, index, parent, file, layer)
     return texture
 end
 
--- An unseen StatusBar and a row cut at the right edge of its fill: the row
--- shows as much as the bar's value.
-function addon.CreateCutRow(parent, height)
+local function unseenBar(parent)
     local bar = CreateFrame("StatusBar", nil, parent)
-    bar:SetHeight(height)
     bar:SetStatusBarTexture("Interface\\Buttons\\WHITE8X8")
     bar:SetStatusBarColor(1, 1, 1, 0)
+    return bar
+end
 
-    local clip = CreateFrame("Frame", nil, bar)
+-- A frame that clips its children at the bar's left and at the edge's right.
+local function clipAt(parent, bar, edge)
+    local clip = CreateFrame("Frame", nil, parent)
     clip:SetClipsChildren(true)
     clip:SetPoint("TOPLEFT", bar, "TOPLEFT")
-    clip:SetPoint("BOTTOMRIGHT", bar:GetStatusBarTexture(), "BOTTOMRIGHT")
+    clip:SetPoint("BOTTOMRIGHT", edge, "BOTTOMRIGHT")
+    return clip
+end
 
-    local row = CreateFrame("Frame", nil, clip)
+-- An unseen StatusBar and a row cut at the right edge of its fill: the row
+-- shows as much as the bar's value. Values are secret, so the glide is made
+-- with anchors, not sums: a second unseen bar keeps the value from before the
+-- change, a span reaches from its fill's edge to the new fill's edge, and a bar
+-- in the span, at the share of the glide gone by, marks the glide's edge. The
+-- row is cut at the nearer of the new edge and the glide's edge (two clips):
+-- a gain glides; a loss leaves the span with no width (the game keeps it at
+-- the old edge, measured in game), so the new edge cuts and it shows at once.
+function addon.CreateCutRow(parent, height)
+    local bar = unseenBar(parent)
+    bar:SetHeight(height)
+    local before = unseenBar(bar)
+    before:SetAllPoints()
+    local span = CreateFrame("Frame", nil, bar)
+    span:SetPoint("TOPLEFT", before:GetStatusBarTexture(), "TOPRIGHT")
+    span:SetPoint("BOTTOMRIGHT", bar:GetStatusBarTexture(), "BOTTOMRIGHT")
+    local glide = unseenBar(span)
+    glide:SetAllPoints()
+    glide:SetMinMaxValues(0, 1)
+    glide:SetValue(1)
+    bar.before, bar.glide = before, glide
+
+    local clip = clipAt(bar, bar, bar:GetStatusBarTexture())
+    local glideClip = clipAt(clip, bar, glide:GetStatusBarTexture())
+    local row = CreateFrame("Frame", nil, glideClip)
     row:SetPoint("TOPLEFT", bar, "TOPLEFT")
     row:SetHeight(height)
     return bar, row
+end
+
+local function moveGlide(glide, elapsed)
+    glide.elapsed = glide.elapsed + elapsed
+    local share = math.min(glide.elapsed / GLIDE_SECONDS, 1)
+    glide:SetValue(share)
+    if share >= 1 then glide:SetScript("OnUpdate", nil) end
+end
+
+-- Sets a cut row's bar. smooth: the change glides in from the value set
+-- before (a loss still shows at once); otherwise it shows at once.
+function addon.SetCutValue(bar, maximum, value, smooth)
+    local before, glide = bar.before, bar.glide
+    before:SetMinMaxValues(0, maximum)
+    if smooth then before:SetValue(bar:GetValue()) else before:SetValue(value) end
+    bar:SetMinMaxValues(0, maximum)
+    bar:SetValue(value)
+    glide.elapsed = smooth and 0 or GLIDE_SECONDS
+    glide:SetValue(smooth and 0 or 1)
+    glide:SetScript("OnUpdate", smooth and moveGlide or nil)
 end
 
 -- Draws as many hearts as the setting asks (extra ones from a larger count
@@ -74,14 +124,19 @@ local function createHearts()
 
     addon.CreateRupees(heartsFrame, healthBar)
 
-    heartsFrame:SetScript("OnEvent", function(_, event)
-        if event == "UNIT_HEALTH" or event == "UNIT_MAXHEALTH" then
-            updateHealth()
+    -- A new maximum or power type shows at once; health and power changes glide.
+    heartsFrame:SetScript("OnEvent", function(_, event, _, powerToken)
+        if event == "UNIT_HEALTH" then
+            updateHealth(true)
+        elseif event == "UNIT_MAXHEALTH" then
+            updateHealth(false)
         elseif event == "UNIT_DISPLAYPOWER" then
             addon.UpdatePowerColor()
-            addon.UpdatePower()
+            addon.UpdatePower(false)
+        elseif event == "UNIT_MAXPOWER" then
+            addon.UpdatePower(false)
         else
-            addon.UpdatePower()
+            addon.UpdatePower(true, powerToken)
         end
     end)
     addon.LayoutHearts()
@@ -102,8 +157,8 @@ function addon.ShowHearts(shown)
     heartsFrame:RegisterUnitEvent("UNIT_POWER_FREQUENT", "player")
     heartsFrame:RegisterUnitEvent("UNIT_MAXPOWER", "player")
     heartsFrame:RegisterUnitEvent("UNIT_DISPLAYPOWER", "player")
-    updateHealth()
+    updateHealth(false)
     addon.UpdatePowerColor()
-    addon.UpdatePower()
+    addon.UpdatePower(false)
     heartsFrame:Show()
 end

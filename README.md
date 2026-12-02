@@ -11,6 +11,8 @@ hearts sticks to them and moves with them until dragged away. Each Edit Mode
 layout keeps its own positions.
 
 - Each heart is a share of your max health; the last one fills in part.
+- Health and power fill in smoothly: the game adds them in ticks every 2
+  seconds, and each gain fills in over those 2 seconds. Losses show at once.
 - Your power shows as a row of rupees, each an equal share of it, or as one
   long rupee bar. Mana is blue, energy gold; rage and the others take their
   power color. In a druid form your mana rupees stay, the form's power beside them.
@@ -43,6 +45,9 @@ image files show only after a full game restart, not a `/reload`.
 
 ## Game limits
 
+- Smooth filling shows each gain up to 2 seconds after the game gives it:
+  the values are secret, so the addon can't guess the next tick, only fill
+  in the last one.
 - One row of hearts: health values are secret on this client, so the addon
   can't split them over several rows. The hearts follow the game's own health
   bar fill instead.

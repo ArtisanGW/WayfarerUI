@@ -87,6 +87,7 @@ local function newFrame(frameType, parent)
     end
     function frame:SetMinMaxValues(minimum, maximum) self.minimum, self.maximum = minimum, maximum end
     function frame:SetValue(value) self.value = value end
+    function frame:GetValue() return self.value end
     harness.frames[#harness.frames + 1] = frame
     return frame
 end
@@ -273,21 +274,23 @@ function harness.shownTextures(frame, file)
     end
     return count
 end
-function harness.fullRow()
-    for _, frame in ipairs(harness.frames) do
-        if frame.parent == harness.clip() then return frame end
+-- A cut's full row sits in the glide's clip, inside the cut's own clip.
+local function rowInside(clip)
+    for _, glideClip in ipairs(harness.frames) do
+        if glideClip.parent == clip and rawget(glideClip, "clipsChildren") then
+            for _, frame in ipairs(harness.frames) do
+                if frame.parent == glideClip then return frame end
+            end
+        end
     end
 end
+function harness.fullRow() return rowInside(harness.clip()) end
 function harness.rupeeClip()
     for _, frame in ipairs(harness.frames) do
         if rawget(frame, "clipsChildren") and frame.parent == harness.powerBar() then return frame end
     end
 end
-function harness.fullRupeeRow()
-    for _, frame in ipairs(harness.frames) do
-        if frame.parent == harness.rupeeClip() then return frame end
-    end
-end
+function harness.fullRupeeRow() return rowInside(harness.rupeeClip()) end
 
 function harness.setOption(key, value)
     HeartsAndRupeesDB[key] = value

@@ -49,6 +49,36 @@ harness.power = harness.secret(100)
 harness.fire("UNIT_POWER_FREQUENT", "player", "MANA")
 check(rawequal(powerBar.value, harness.power), "a power change reaches the bar")
 
+-- Changes glide in over 2 s (regen ticks every 2 s): an unseen bar keeps the value from before,
+-- a bar in the span between the two fills marks the glide's edge, and the full row is cut there too.
+local healthBefore, healthGlide = healthBar.before, healthBar.glide
+local oldHealth = harness.health
+harness.health = harness.secret(500)
+harness.fire("UNIT_HEALTH", "player")
+check(rawequal(healthBefore.value, oldHealth) and rawequal(healthBar.value, harness.health),
+    "a health change: the bar before keeps the old value, the bar takes the new one")
+check(healthGlide.value == 0 and healthGlide.scripts.OnUpdate ~= nil, "the glide starts at the old value")
+local glideClipPoint = harness.fullRow().parent.points[2]
+check(glideClipPoint and glideClipPoint[2] == healthGlide.statusBarTexture and glideClipPoint[3] == "BOTTOMRIGHT",
+    "full hearts are cut at the glide's edge too")
+healthGlide.scripts.OnUpdate(healthGlide, 1)
+check(healthGlide.value == 0.5, "after 1 s the glide is halfway")
+healthGlide.scripts.OnUpdate(healthGlide, 1.5)
+check(healthGlide.value == 1 and healthGlide.scripts.OnUpdate == nil, "after 2 s the glide ends at the new value")
+harness.fire("UNIT_MAXHEALTH", "player")
+check(rawequal(healthBefore.value, harness.health) and healthGlide.value == 1 and healthGlide.scripts.OnUpdate == nil,
+    "a new maximum shows at once")
+local powerGlide = powerBar.glide
+local oldPower = harness.power
+harness.power = harness.secret(150)
+harness.fire("UNIT_POWER_FREQUENT", "player", "MANA")
+check(rawequal(powerBar.before.value, oldPower) and powerGlide.value == 0, "a mana change glides")
+powerGlide.scripts.OnUpdate(powerGlide, 0.5)
+harness.fire("UNIT_POWER_FREQUENT", "player", "ENERGY")
+check(powerGlide.value == 0.25 and rawequal(powerBar.before.value, oldPower),
+    "a change to a power not shown leaves the glide going")
+powerGlide.scripts.OnUpdate(powerGlide, 2)
+
 -- Power: 5 rupees on their side, each 20% of it, cut at the power fill's right edge.
 local rupeeRow = harness.fullRupeeRow()
 check(harness.shownTextures(powerBar, "rupee-empty") == 5, "5 empty rupees")
