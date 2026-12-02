@@ -1,6 +1,6 @@
 ## Interface: 16001
 ## Title: Hearts & Rupees
-## Notes: A row of hearts for your health with rupees for your power under it, in place of the player frame, and a gold and free bag slots counter. Commands: /hrup.
+## Notes: A row of hearts for your health with rupees for your power under it, in place of the player frame, a gold and free bag slots counter, and a walk map of the ground you can walk on over the minimap and the zone map. Commands: /hrup.
 ## Author: Artisan
 ## Version: @project-version@
 ## SavedVariables: HeartsAndRupeesDB
@@ -16,4 +16,6 @@ Code/Hearts.lua
 Code/Rupees.lua
 Code/Purse.lua
 Code/InteractPrompt.lua
+Code/WalkMap/Zone1413.lua
+Code/WalkMap.lua
 Code/Settings.lua

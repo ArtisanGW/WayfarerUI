@@ -8,7 +8,7 @@ GPLv3
 
 # Description
 
-A row of hearts for your health with rupees for your power under it, in place of the player frame, and a gold and free bag slots counter. Health and power fill in smoothly between the game's regen ticks. Move both in Edit Mode.
+A row of hearts for your health with rupees for your power under it, in place of the player frame, a gold and free bag slots counter, and a walk map: the ground you can walk on, over the minimap and the zone map (The Barrens for now). Health and power fill in smoothly between the game's regen ticks. Move both in Edit Mode.
 
 Settings (Options > AddOns > Interface > Hearts & Rupees, or /hrup):
 - Game player frame
@@ -24,3 +24,5 @@ Settings (Options > AddOns > Interface > Hearts & Rupees, or /hrup):
 - Bag icon last
 - Cord color
 - Ruffled bag
+- Walk map
+- Zone map zoom out
