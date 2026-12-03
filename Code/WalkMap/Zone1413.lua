@@ -1,5 +1,4 @@
--- Made by DevTools terrain_map/export_walkmap.py 1413 (for DevWalkMap); only the
--- addon table and the tile path changed for Hearts & Rupees.
+-- Made by DevTools terrain_map/export_heartsandrupees.py 1413; don't edit.
 local _, addon = ...
 addon.walkMapZones = addon.walkMapZones or {}
 addon.walkMapZones[1413] = {

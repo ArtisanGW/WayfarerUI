@@ -490,7 +490,7 @@ for _, frame in ipairs(harness.frames) do
 end
 check(walkOverlay and walkOverlay.shown and walkView and walkView.shown, "walk map: on The Barrens, shown over the minimap")
 check(walkTiles == 6, "walk map: six tiles from Code/Media/WalkMap")
-harness.mapID = 1411
+harness.mapID = 9999  -- a map we have no walk picture for
 walkOverlay.scripts.OnUpdate()
 check(not walkView.shown, "walk map: off our zones, nothing drawn")
 harness.mapID = 1413
