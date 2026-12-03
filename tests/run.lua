@@ -545,6 +545,37 @@ harness.addon.RefreshWalkMap()
 check(not walkOverlay.shown and not zoneLayer.shown and #zoneScroll.zoomLevels == 2,
     "walk map: off again, hidden on both maps, the game's own zoom")
 
+-- Zone map size: the slider scales the whole zone map; the drag handle does too.
+HeartsAndRupeesDB.zoneMapSize = 1.5
+harness.addon.ApplyZoneMapSize()
+check(math.abs(zoneMap.scale - 1.5) < 1e-9, "zone map size: the slider scales the map")
+
+local sizeHandle
+for _, frame in ipairs(harness.frames) do
+    if frame.parent == zoneMap and frame.scripts.OnMouseDown and frame.scripts.OnUpdate then sizeHandle = frame end
+end
+-- The map's left edge at 100 px, 400 px wide: grabbing its right edge keeps the size.
+zoneMap.left, zoneMap.width, zoneMap.effectiveScale = 100, 400, 1
+HeartsAndRupeesDB.zoneMapSize = 1
+harness.cursorX = 500
+sizeHandle.scripts.OnMouseDown()
+sizeHandle.scripts.OnUpdate()
+check(math.abs(HeartsAndRupeesDB.zoneMapSize - 1) < 1e-9, "zone map size: grabbing the handle keeps the size")
+-- Dragging the right edge out to 700 px makes the map 1.5x the 400 px width.
+harness.cursorX = 700
+sizeHandle.scripts.OnUpdate()
+check(math.abs(HeartsAndRupeesDB.zoneMapSize - 1.5) < 1e-9 and math.abs(zoneMap.scale - 1.5) < 1e-9,
+    "zone map size: dragging the handle out grows the map")
+-- Past the range it clamps (200% at most).
+harness.cursorX = 1300
+sizeHandle.scripts.OnUpdate()
+check(math.abs(HeartsAndRupeesDB.zoneMapSize - 2) < 1e-9, "zone map size: clamped to 200%")
+-- Letting go stops it: later cursor moves do nothing.
+sizeHandle.scripts.OnMouseUp()
+harness.cursorX = 300
+sizeHandle.scripts.OnUpdate()
+check(math.abs(HeartsAndRupeesDB.zoneMapSize - 2) < 1e-9, "zone map size: letting go stops resizing")
+
 if failures > 0 then
     print(failures .. " test(s) failed")
     os.exit(1)

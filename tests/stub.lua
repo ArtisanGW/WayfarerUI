@@ -83,6 +83,7 @@ local function newFrame(frameType, parent)
     end
     function frame:CreateMaskTexture() return newRegion() end
     function frame:GetWidth() return rawget(self, "width") or 0 end
+    function frame:GetLeft() return rawget(self, "left") or 0 end
     function frame:CreateFontString()
         local fontString = newRegion()
         self.fontStrings[#self.fontStrings + 1] = fontString
@@ -225,7 +226,10 @@ MapCanvasDataProviderMixin = {}
 function MapCanvasDataProviderMixin:OnAdded(map) self.owningMap = map end
 function MapCanvasDataProviderMixin:GetMap() return self.owningMap end
 local addOnLoadedCallbacks = {}
-EventUtil = { ContinueOnAddOnLoaded = function(name, callback) addOnLoadedCallbacks[name] = callback end }
+EventUtil = { ContinueOnAddOnLoaded = function(name, callback)
+    addOnLoadedCallbacks[name] = addOnLoadedCallbacks[name] or {}
+    table.insert(addOnLoadedCallbacks[name], callback)
+end }
 Minimap = newFrame("Frame", UIParent)
 Minimap.width, Minimap.height, Minimap.zoom = 140, 140, 0
 function Minimap:GetWidth() return self.width end
@@ -240,6 +244,8 @@ C_Map = {
     end,
 }
 GetPlayerFacing = function() return 0 end
+harness.cursorX, harness.cursorY = 0, 0
+GetCursorPosition = function() return harness.cursorX, harness.cursorY end
 
 -- Loads the zone map with a canvas childWidth wide, two zoom levels of its own.
 function harness.loadZoneMap(childWidth)
@@ -272,7 +278,7 @@ function harness.loadZoneMap(childWidth)
     function map:GetGlobalAlpha() return 1 end
     BattlefieldMapFrame = map
     scroll:OnCanvasSizeChanged()
-    addOnLoadedCallbacks.Blizzard_BattlefieldMap()
+    for _, callback in ipairs(addOnLoadedCallbacks.Blizzard_BattlefieldMap) do callback() end
     return map
 end
 
