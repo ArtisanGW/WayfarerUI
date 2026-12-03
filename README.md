@@ -35,6 +35,8 @@ layout keeps its own positions.
     the ground you can walk on (The Barrens for now); north stays up
   - Zone map zoom out: how many times farther out than the minimap the zone map
     opens, centered on you (2x to 7x, 3x by default); it follows you as you move
+  - Zone map size: how big the zone map is (50% to 200%); you can also drag the
+    handle in its bottom right corner
 
 ## Your own art
 

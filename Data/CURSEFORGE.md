@@ -26,3 +26,4 @@ Settings (Options > AddOns > Interface > Hearts & Rupees, or /hrup):
 - Ruffled bag
 - Walk map
 - Zone map zoom out
+- Zone map size
