@@ -470,7 +470,7 @@ end
 check(HeartsAndRupeesDB.walkMap == false and HeartsAndRupeesDB.zoneMapZoomOut == 3, "walk map: off by default, zone map 3x")
 check(#minimapChildren() == 0, "walk map: off, nothing over the minimap")
 
--- On, in The Barrens: the picture over the minimap, the six tiles from our folder.
+-- On, in The Barrens: the picture over the minimap, the 9x13 tiles from our folder.
 harness.mapID, harness.mapPosition = 1413, { 0.5, 0.5 }
 HeartsAndRupeesDB.walkMap = true
 harness.addon.RefreshWalkMap()
@@ -489,7 +489,7 @@ for _, frame in ipairs(harness.frames) do
     end
 end
 check(walkOverlay and walkOverlay.shown and walkView and walkView.shown, "walk map: on The Barrens, shown over the minimap")
-check(walkTiles == 6, "walk map: six tiles from Code/Media/WalkMap")
+check(walkTiles == 117, "walk map: 117 tiles (9x13) from Code/Media/WalkMap")
 harness.mapID = 9999  -- a map we have no walk picture for
 walkOverlay.scripts.OnUpdate()
 check(not walkView.shown, "walk map: off our zones, nothing drawn")
