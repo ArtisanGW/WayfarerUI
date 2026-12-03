@@ -47,6 +47,10 @@ local function PlayerCell(zone, mapID)
 end
 
 local function MinimapYards()
+    -- The game's own minimap view radius, when the client has it (forever does),
+    -- matches every zoom level exactly; MINIMAP_YARDS is only the fallback.
+    local radius = C_Minimap and C_Minimap.GetViewRadius and C_Minimap.GetViewRadius()
+    if radius and radius > 0 then return radius * 2 end
     return MINIMAP_YARDS[Minimap:GetZoom()] or MINIMAP_YARDS[0]
 end
 
