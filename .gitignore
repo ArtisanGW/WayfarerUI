@@ -1,0 +1,2 @@
+# Walk-map tiles: ship the DXT5 .blp; keep the uncompressed .tga locally only.
+Code/Media/WalkMap/*.tga
