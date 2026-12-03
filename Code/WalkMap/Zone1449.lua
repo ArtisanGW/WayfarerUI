@@ -4,15 +4,15 @@ addon.walkMapZones = addon.walkMapZones or {}
 addon.walkMapZones[1449] = {
     -- The zone map's world rectangle (UiMapAssignment): map position 0-1 to world yards.
     region = { minX = -8433.3330078125, maxX = -5966.6665039062, minY = -3166.6665039062, maxY = 533.33331298828 },
-    -- The picture: one pixel per terrain cell; its top left cell on the world grid.
-    cellSize = 4.166666666666667,
+    -- The picture: one pixel per cell (a cell is cellSize yards); its top left cell on the world grid.
+    cellSize = 0.8333333333333334,
     worldTop = 17066.666666666668,
-    firstRow = 5431,
-    firstColumn = 3872,
-    width = 1080,
-    height = 784,
+    firstRow = 27155,
+    firstColumn = 19360,
+    width = 5400,
+    height = 3920,
     tileSize = 1024,
-    tileRows = 1,
-    tileColumns = 2,
+    tileRows = 4,
+    tileColumns = 6,
     tilePath = "Interface\\AddOns\\HeartsAndRupees\\Code\\Media\\WalkMap\\Zone1449_",
 }
