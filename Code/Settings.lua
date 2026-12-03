@@ -64,6 +64,9 @@ function addon.RegisterSettings()
     addCheckbox(category, "walkMap", "Walk map",
         "Over the minimap and the zone map (Shift+M): the ground you can walk on, The Barrens for now.",
         addon.RefreshWalkMap)
+    addCheckbox(category, "walkMapOnMinimap", "On the minimap",
+        "Draws the walk map over the minimap. Off: the game minimap shows (Walk map on).",
+        addon.RefreshWalkMap)
     addSlider(category, "zoneMapZoomOut", "Zone map zoom out",
         "How many times farther out than the minimap the zone map opens, centered on you (Walk map on).",
         addon.ZONE_MAP_ZOOM_OUT_MIN, addon.ZONE_MAP_ZOOM_OUT_MAX, 1,

@@ -150,7 +150,7 @@ local function Build()
 end
 
 local function ShowOnMinimap()
-    if not addon.Settings().walkMap then
+    if not (addon.Settings().walkMap and addon.Settings().walkMapOnMinimap) then
         if overlay then overlay:Hide() end
         return
     end

@@ -527,6 +527,16 @@ HeartsAndRupeesDB.zoneMapZoomOut = 5
 harness.addon.RefreshWalkMap()
 check(math.abs(zoneMapZoomOut() - 5) < 1e-6, "zone map: the slider sets 5x")
 
+-- On the minimap: on by default; off hides the minimap overlay but leaves the zone map.
+check(HeartsAndRupeesDB.walkMapOnMinimap == true, "walk map: on the minimap by default")
+HeartsAndRupeesDB.walkMapOnMinimap = false
+harness.addon.RefreshWalkMap()
+check(not walkOverlay.shown and zoneLayer.shown,
+    "walk map: on the minimap off, the game minimap shows, the zone map stays")
+HeartsAndRupeesDB.walkMapOnMinimap = true
+harness.addon.RefreshWalkMap()
+check(walkOverlay.shown, "walk map: on the minimap back on, drawn again")
+
 -- Off again: nothing over the minimap or on the zone map, the game's own wheel steps.
 HeartsAndRupeesDB.walkMap = false
 harness.addon.RefreshWalkMap()
