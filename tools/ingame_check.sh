@@ -8,7 +8,7 @@
 set -u
 repo="$(cd "$(dirname "$0")/.." && pwd)"
 wow="$(cd "$repo/../.." && pwd)"
-game="${DAYLIGHT_GAME:-/var/mnt/Jeux/Jeux - Installations/World of Warcraft/_forever_}"
+game="${WOW_GAME_DIR:-/var/mnt/Jeux/Jeux - Installations/World of Warcraft/_forever_}"
 addons="$game/Interface/AddOns"
 saved="$game/WTF/Account/129527646#1/SavedVariables"
 probe="$wow/DevTools/DevHeartsAndRupeesProbe"
