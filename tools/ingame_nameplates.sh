@@ -2,8 +2,8 @@
 # In-game check of the rupee nameplates, run in the background with no one at the game:
 #   1. installs Wayfarer UI and DevTools/DevWayfarerNameplatesProbe
 #   2. reloads; the probe turns Rupee nameplates on, waits for a nameplate (up to
-#      10 min), records the nameplates and takes 2 screenshots (long rupee, then
-#      the row), then puts the settings back
+#      10 min), records the nameplates and takes 6 screenshots (long rupee, the
+#      row, then 4 scenes of faked heals and absorbs), then puts the settings back
 #   3. removes the probe, reloads again to save the results, prints them
 # Usage: tools/ingame_nameplates.sh
 set -u
@@ -38,7 +38,7 @@ status=$?
 reloaded="$(date +%s)"
 for _ in $(seq 1 330); do
     sleep 2
-    [ "$(shots_since "$reloaded" | wc -l)" -ge 2 ] && break
+    [ "$(shots_since "$reloaded" | wc -l)" -ge 6 ] && break
 done
 echo "== screenshots"
 shots_since "$reloaded"
