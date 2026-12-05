@@ -1,6 +1,6 @@
 -- Rupee nameplates (off by default): the health on the game's nameplates drawn
 -- as one long rupee, or a row of 5 rupees (each 20% of health), in the unit's
--- color: red for enemies, the energy gold for neutral, green for friendly NPCs,
+-- color: red for enemies (the rage rupees' red, as in bear form), the energy gold for neutral, green for friendly NPCs,
 -- class color for friendly players (and, with Battleground class colors, for
 -- enemy players in battlegrounds). Dead units grey, tapped ones light grey.
 -- A cosmetic layer: the game's health bar keeps running under it; its art goes
@@ -36,6 +36,7 @@ local function inBattleground()
 end
 
 -- The art (file name ending) and color for a unit. A reaction not known counts as hostile.
+-- Enemies take the rage rupees' red (PowerBarColor.RAGE, as in bear form).
 local function unitLook(unit)
     if known(UnitIsDead(unit)) then return "", DEAD_COLOR end
     if known(UnitIsTapDenied(unit)) and not known(UnitPlayerControlled(unit)) then return "", TAPPED_COLOR end
@@ -48,7 +49,7 @@ local function unitLook(unit)
         end
     end
     local reaction = known(UnitReaction(unit, "player"))
-    if reaction == nil or reaction < NEUTRAL_REACTION then return "", FACTION_BAR_COLORS[2] end
+    if reaction == nil or reaction < NEUTRAL_REACTION then return "", PowerBarColor.RAGE end
     if reaction == NEUTRAL_REACTION then return addon.POWER_ART.ENERGY .. addon.GoldShadeSuffix(), nil end
     return "", FACTION_BAR_COLORS[5]
 end

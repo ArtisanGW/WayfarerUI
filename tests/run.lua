@@ -493,11 +493,11 @@ end
 local enemyPart = fullBarPart(enemyBar)
 check(enemyPart and enemyPart.shown and enemyPart.height == 10 and enemyPart.width == 7.5,
     "nameplates: one long rupee, its ends 3/4 as wide as the bar is high")
-check(enemyPart.desaturated and colored(enemyPart, FACTION_BAR_COLORS[2], 0.6),
-    "nameplates: an enemy is red, darker when not the target")
+check(enemyPart.desaturated and colored(enemyPart, PowerBarColor.RAGE, 0.6),
+    "nameplates: an enemy in the rage red, darker when not the target")
 enemyBar.isTarget = true
 enemyBar:UpdateSelectionBorder()
-check(colored(enemyPart, FACTION_BAR_COLORS[2], 1), "nameplates: the target at full brightness")
+check(colored(enemyPart, PowerBarColor.RAGE, 1), "nameplates: the target at full brightness")
 
 -- Neutral: the energy gold art, in the gold shade.
 harness.units.nameplate2 = { reaction = 4 }
@@ -520,20 +520,20 @@ local _, enemyPlayerBar = harness.gameNamePlate("nameplate5")
 for index = 3, 5 do harness.fire("NAME_PLATE_UNIT_ADDED", "nameplate" .. index) end
 check(colored(fullBarPart(friendBar), FACTION_BAR_COLORS[5], 0.6), "nameplates: a friendly NPC is green")
 check(colored(fullBarPart(friendPlayerBar), RAID_CLASS_COLORS.MAGE, 0.6), "nameplates: a friendly player in class color")
-check(colored(fullBarPart(enemyPlayerBar), FACTION_BAR_COLORS[2], 0.6), "nameplates: an enemy player is red")
+check(colored(fullBarPart(enemyPlayerBar), PowerBarColor.RAGE, 0.6), "nameplates: an enemy player is red")
 harness.instanceType = "pvp"
 harness.setOption("battlegroundClassColors", true)
 check(colored(fullBarPart(enemyPlayerBar), RAID_CLASS_COLORS.WARRIOR, 0.6),
     "nameplates: battleground class colors, an enemy player in class color")
 harness.instanceType = "none"
 harness.addon.RefreshNameplates()
-check(colored(fullBarPart(enemyPlayerBar), FACTION_BAR_COLORS[2], 0.6), "nameplates: out of battlegrounds, red again")
+check(colored(fullBarPart(enemyPlayerBar), PowerBarColor.RAGE, 0.6), "nameplates: out of battlegrounds, red again")
 harness.setOption("battlegroundClassColors", false)
 
 -- The game's color update (a new faction, death, tapping) recolors ours; a secret reaction counts as hostile.
 harness.units.nameplate3.reaction = harness.secret(5)
 CompactUnitFrame_UpdateHealthColor(friendBar.parent.parent)
-check(colored(fullBarPart(friendBar), FACTION_BAR_COLORS[2], 0.6), "nameplates: a secret reaction shows red")
+check(colored(fullBarPart(friendBar), PowerBarColor.RAGE, 0.6), "nameplates: a secret reaction shows red")
 harness.units.nameplate3.dead = true
 CompactUnitFrame_UpdateHealthColor(friendBar.parent.parent)
 check(colored(fullBarPart(friendBar), { r = 0.5, g = 0.5, b = 0.5 }, 0.6), "nameplates: a dead unit is grey")
