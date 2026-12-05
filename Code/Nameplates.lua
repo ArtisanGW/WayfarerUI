@@ -6,7 +6,10 @@
 -- A cosmetic layer: the game's health bar keeps running under it; its art goes
 -- see-through (put back when off), and our full art is cut at the right edge of
 -- its fill, so the health values (secret on this client) are never read. The
--- game's own color update and target darkening are post-hooked. Forbidden
+-- game's own color update and target darkening are post-hooked. Heals on the
+-- way, absorb shields and heal absorbs are redrawn the same way: the game still
+-- places its own pieces (see-through) along the bar, and each piece cuts a copy
+-- of the rupee art, tinted; the over-absorb glows are copied above our art. Forbidden
 -- nameplates (friendly ones in dungeons and raids) can't be touched: the game
 -- draws those as usual.
 local _, addon = ...
@@ -18,6 +21,24 @@ local NOT_SELECTED_SHADE = 0.6
 local WHITE = { r = 1, g = 1, b = 1 }
 local DEAD_COLOR = { r = 0.5, g = 0.5, b = 0.5 }
 local TAPPED_COLOR = { r = 0.9, g = 0.9, b = 0.9 }
+-- The pieces the game places along its health bar (CompactUnitFrame_UpdateHealPrediction),
+-- by their key on the health bar, with our look for each: heals in the game's heal
+-- green, absorb shields white, heal absorbs dark purple.
+local HEAL_LOOK = { art = "", color = { r = 0, g = 0.659, b = 0.608 }, alpha = 0.75 }
+local PIECES = {
+    { key = "myHealPrediction", look = HEAL_LOOK },
+    { key = "otherHealPrediction", look = HEAL_LOOK },
+    { key = "totalAbsorb", look = { art = "", color = { r = 0.9, g = 0.93, b = 1 }, alpha = 0.85 } },
+    { key = "myHealAbsorb", look = { art = "", color = { r = 0.35, g = 0.12, b = 0.45 }, alpha = 0.9 } },
+}
+-- The game's glows at the bar's right end, copied above our art.
+local GLOWS = { "overAbsorbGlow", "overHealAbsorbGlow" }
+-- The game's own art on the health bar, see-through while ours shows.
+local GAME_ART = {
+    "bgTexture", "deselectedOverlay", "myHealPrediction", "otherHealPrediction", "totalAbsorb",
+    "totalAbsorbOverlay", "myHealAbsorb", "myHealAbsorbLeftShadow", "myHealAbsorbRightShadow",
+    "overAbsorbGlow", "overHealAbsorbGlow",
+}
 -- UnitReaction: 1 to 3 hostile, 4 neutral, 5 and up friendly.
 local NEUTRAL_REACTION = 4
 
@@ -54,19 +75,23 @@ local function unitLook(unit)
     return "", FACTION_BAR_COLORS[5]
 end
 
-local function allTextures(overlay)
-    return { overlay.emptyBarParts, overlay.fullBarParts, overlay.emptyRupees, overlay.fullRupees }
-end
-
-local function paintOverlay(overlay)
-    local shade = overlay.selected and 1 or NOT_SELECTED_SHADE
-    local color = overlay.color or WHITE
-    for _, list in ipairs(allTextures(overlay)) do
+-- An art set: one long rupee and a row of rupees, drawn in one look.
+local function paintSet(set, look, shade)
+    local color = look.color or WHITE
+    for _, list in ipairs({ set.barParts, set.rupees }) do
         for _, texture in ipairs(list) do
-            addon.PaintRupee(texture, overlay)
+            addon.PaintRupee(texture, look)
             texture:SetVertexColor(color.r * shade, color.g * shade, color.b * shade)
         end
     end
+end
+
+-- The empty and full sets in the unit's look, the pieces in their own.
+local function paintOverlay(overlay)
+    local shade = overlay.selected and 1 or NOT_SELECTED_SHADE
+    paintSet(overlay.emptySet, overlay, shade)
+    paintSet(overlay.fullSet, overlay, shade)
+    for _, piece in ipairs(overlay.pieces) do paintSet(piece.set, piece.look, shade) end
 end
 
 -- Mirrors the game: every nameplate but the target's and focus' is darker,
@@ -78,20 +103,30 @@ local function updateSelected(overlay)
     paintOverlay(overlay)
 end
 
+local function allSets(overlay)
+    local sets = { overlay.emptySet, overlay.fullSet }
+    for _, piece in ipairs(overlay.pieces) do sets[#sets + 1] = piece.set end
+    return sets
+end
+
 local function layoutOverlay(overlay)
     local width, height = overlay.healthBar:GetSize()
     if not width or width <= 0 then return end
     local asRupees = addon.Settings().nameplateRupees
-    for _, list in ipairs({ overlay.emptyBarParts, overlay.fullBarParts }) do
-        for _, texture in ipairs(list) do texture:SetShown(not asRupees) end
-        addon.LayoutRupeeBarParts(list, width, height)
-    end
-    for _, list in ipairs({ overlay.emptyRupees, overlay.fullRupees }) do
-        for index, texture in ipairs(list) do
+    for _, set in ipairs(allSets(overlay)) do
+        for _, texture in ipairs(set.barParts) do texture:SetShown(not asRupees) end
+        addon.LayoutRupeeBarParts(set.barParts, width, height)
+        for index, texture in ipairs(set.rupees) do
             texture:SetShown(asRupees)
             addon.PlaceRupee(texture, index, width / RUPEE_COUNT - RUPEE_GAP, height, false)
         end
     end
+end
+
+-- Our pieces and glows show while the game's do.
+local function syncPieces(overlay)
+    for _, piece in ipairs(overlay.pieces) do piece.clip:SetShown(piece.gameTexture:IsShown()) end
+    for _, glow in ipairs(overlay.glows) do glow.texture:SetShown(glow.gameTexture:IsShown()) end
 end
 
 -- The game's health bar art, see-through while ours shows; its alpha is kept to put it back.
@@ -107,29 +142,70 @@ local function showGameArt(overlay, shown)
     end
 end
 
-local function rupeeTextures(list, parent, file, layer)
+-- A set on parent: the long rupee's parts and the rupees, from the art named
+-- (rupee-bar-<kind>, rupee-<kind>); painted later.
+local function createSet(look, parent, kind, layer)
+    local set = { barParts = {}, rupees = {} }
+    addon.CreateRupeeBarParts(look, set.barParts, parent, "rupee-bar-" .. kind, layer)
     for index = 1, RUPEE_COUNT do
         local texture = parent:CreateTexture(nil, layer)
-        texture.artName = file
-        list[index] = texture
+        texture.artName = "rupee-" .. kind
+        set.rupees[index] = texture
     end
+    return set
+end
+
+-- A full set in a frame as big as the bar, cut by a clip from the bar's left to edge's right.
+local function createCutSet(overlay, parent, look, left, edge)
+    local clip = addon.ClipAt(parent, left, edge)
+    local row = CreateFrame("Frame", nil, clip)
+    row:SetAllPoints(overlay.frame)
+    row:SetAlpha(look.alpha or 1)
+    return createSet(look, row, "full", "ARTWORK"), clip
+end
+
+-- Draw order, bottom to top: empty art, full art (cut at the health fill), the
+-- pieces, the glows. The pieces' layer is set above the health cut.
+local function placeLayers(overlay)
+    local level = overlay.frame:GetFrameLevel()
+    overlay.piecesLayer:SetFrameLevel(level + 3)
+    overlay.glowLayer:SetFrameLevel(level + 6)
 end
 
 local function createOverlay(healthBar)
     local overlay = {
-        healthBar = healthBar, art = "", selected = true, savedAlpha = {},
-        emptyBarParts = {}, fullBarParts = {}, emptyRupees = {}, fullRupees = {},
-        gameArt = { healthBar:GetStatusBarTexture(), healthBar.bgTexture, healthBar.deselectedOverlay },
+        healthBar = healthBar, art = "", selected = true, savedAlpha = {}, pieces = {}, glows = {},
+        gameArt = { healthBar:GetStatusBarTexture() },
     }
+    for _, key in ipairs(GAME_ART) do
+        if healthBar[key] then overlay.gameArt[#overlay.gameArt + 1] = healthBar[key] end
+    end
     overlay.frame = CreateFrame("Frame", nil, healthBar)
     overlay.frame:SetAllPoints()
-    local clip = addon.ClipAt(overlay.frame, healthBar, healthBar:GetStatusBarTexture())
-    local fullRow = CreateFrame("Frame", nil, clip)
-    fullRow:SetAllPoints(overlay.frame)
-    addon.CreateRupeeBarParts(overlay, overlay.emptyBarParts, overlay.frame, "rupee-bar-empty", "BACKGROUND")
-    addon.CreateRupeeBarParts(overlay, overlay.fullBarParts, fullRow, "rupee-bar-full", "ARTWORK")
-    rupeeTextures(overlay.emptyRupees, overlay.frame, "rupee-empty", "BACKGROUND")
-    rupeeTextures(overlay.fullRupees, fullRow, "rupee-full", "ARTWORK")
+    overlay.emptySet = createSet(overlay, overlay.frame, "empty", "BACKGROUND")
+    overlay.fullSet = createCutSet(overlay, overlay.frame, overlay, healthBar, healthBar:GetStatusBarTexture())
+    overlay.piecesLayer = CreateFrame("Frame", nil, overlay.frame)
+    overlay.piecesLayer:SetAllPoints()
+    for _, piece in ipairs(PIECES) do
+        local gameTexture = healthBar[piece.key]
+        if gameTexture then
+            local set, clip = createCutSet(overlay, overlay.piecesLayer, piece.look, gameTexture, gameTexture)
+            overlay.pieces[#overlay.pieces + 1] =
+                { set = set, clip = clip, look = piece.look, gameTexture = gameTexture }
+        end
+    end
+    overlay.glowLayer = CreateFrame("Frame", nil, overlay.frame)
+    overlay.glowLayer:SetAllPoints()
+    for _, key in ipairs(GLOWS) do
+        local gameTexture = healthBar[key]
+        if gameTexture then
+            local texture = overlay.glowLayer:CreateTexture(nil, "OVERLAY")
+            texture:SetAllPoints(gameTexture)
+            texture:SetTexture(gameTexture:GetTexture())
+            texture:SetBlendMode("ADD")
+            overlay.glows[#overlay.glows + 1] = { texture = texture, gameTexture = gameTexture }
+        end
+    end
     healthBar:HookScript("OnSizeChanged", function() layoutOverlay(overlay) end)
     hooksecurefunc(healthBar, "UpdateSelectionBorder", function()
         if addon.Settings().nameplates then updateSelected(overlay) end
@@ -160,7 +236,9 @@ local function dressNamePlate(namePlate, unit)
         overlays[unitFrame] = overlay
     end
     showGameArt(overlay, false)
+    placeLayers(overlay)
     layoutOverlay(overlay)
+    syncPieces(overlay)
     overlay.art, overlay.color = unitLook(unit)
     updateSelected(overlay)
     overlay.frame:Show()
@@ -185,6 +263,12 @@ end
 hooksecurefunc("CompactUnitFrame_UpdateHealthColor", function(frame)
     local overlay = overlays[frame]
     if overlay and frame.unit and addon.Settings().nameplates then recolor(overlay, frame.unit) end
+end)
+
+-- The game places its heal and absorb pieces: ours follow.
+hooksecurefunc("CompactUnitFrame_UpdateHealPrediction", function(frame)
+    local overlay = overlays[frame]
+    if overlay and addon.Settings().nameplates then syncPieces(overlay) end
 end)
 
 local eventFrame = CreateFrame("Frame")

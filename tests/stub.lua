@@ -16,6 +16,9 @@ issecretvalue = function(value) return getmetatable(value) == secretMeta end
 local function newRegion()
     local region = { alpha = 1, shown = true, points = {} }
     function region:SetShown(shown) self.shown = shown end
+    function region:IsShown() return self.shown end
+    function region:SetBlendMode(mode) self.blendMode = mode end
+    function region:SetAllPoints(relative) self.allPoints = relative end
     function region:SetTexture(file) self.texture = file end
     function region:GetTexture() return rawget(self, "texture") end
     function region:GetStringWidth() return #(rawget(self, "text") or "") * 7 end
@@ -177,6 +180,7 @@ FACTION_BAR_COLORS = {
 }
 RAID_CLASS_COLORS = { MAGE = { r = 0.25, g = 0.78, b = 0.92 }, WARRIOR = { r = 0.78, g = 0.61, b = 0.43 } }
 CompactUnitFrame_UpdateHealthColor = function() end
+CompactUnitFrame_UpdateHealPrediction = function() end
 
 harness.money, harness.freeSlots = 0, 0
 GetMoney = function() return harness.money end
@@ -241,7 +245,17 @@ function harness.gameNamePlate(unit, forbidden)
     local healthBar = newFrame("StatusBar", unitFrame.HealthBarsContainer)
     unitFrame.HealthBarsContainer.healthBar = healthBar
     healthBar.width, healthBar.height = 110, 10
-    healthBar.bgTexture, healthBar.deselectedOverlay = newRegion(), newRegion()
+    -- Its art; the heal and absorb pieces and the glows start hidden, as the game's.
+    for _, key in ipairs({ "bgTexture", "deselectedOverlay", "myHealPrediction", "otherHealPrediction", "totalAbsorb",
+        "totalAbsorbOverlay", "myHealAbsorb", "myHealAbsorbLeftShadow", "myHealAbsorbRightShadow",
+        "overAbsorbGlow", "overHealAbsorbGlow" }) do
+        healthBar[key] = newRegion()
+    end
+    for _, key in ipairs({ "myHealPrediction", "otherHealPrediction", "totalAbsorb", "totalAbsorbOverlay", "myHealAbsorb",
+        "overAbsorbGlow", "overHealAbsorbGlow" }) do
+        healthBar[key].shown = false
+    end
+    healthBar.overAbsorbGlow.texture = "Interface\\RaidFrame\\Shield-Overshield"
     healthBar.bgTexture.alpha = 0.8
     healthBar.isTarget, healthBar.isFocus = false, false
     function healthBar:ShouldUseSelectedBorder() return true end

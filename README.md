@@ -21,7 +21,9 @@ layout keeps its own positions.
   long rupee, or a row of 5 rupees (each 20% of health). Red for enemies, gold
   for neutral, green for friendly NPCs, class color for friendly players. Dead
   units grey, tapped ones light grey. Nameplates that are not your target or
-  focus are darker, like the game's.
+  focus are darker, like the game's. Heals on the way show in the game's heal
+  green, absorb shields as a white rupee, heal absorbs in dark purple, and the
+  game's over-absorb glows at the rupee's tip.
 - Settings (Options > AddOns > Interface > Wayfarer UI, or `/wfui`):
   - Game player frame: shows the game's player frame instead of the hearts
   - Hearts: how many hearts your full health makes (3 to 20)
@@ -68,5 +70,4 @@ image files show only after a full game restart, not a `/reload`.
 - A cast bar locked to the player frame (Edit Mode) hides with it.
 - Friendly nameplates in dungeons and raids are forbidden to addons: they keep
   the game's own health bar there.
-- Rupee nameplates draw over the game's heal prediction and absorb marks on the
-  health bar.
+

@@ -557,10 +557,53 @@ local _, forbiddenBar = harness.gameNamePlate("nameplate6", true)
 harness.fire("NAME_PLATE_UNIT_ADDED", "nameplate6")
 check(harness.nameplateArt(forbiddenBar) == nil, "nameplates: a forbidden nameplate is left alone")
 
+-- Heals, absorb shields and heal absorbs: the game places its pieces (see-through); each cuts a
+-- tinted copy of the full art, shown while the game's piece is.
+local function pieceClip(gameTexture)
+    for _, frame in ipairs(harness.frames) do
+        local point = rawget(frame, "clipsChildren") and frame.points[1]
+        if point and point[2] == gameTexture then return frame end
+    end
+end
+local function pieceFullPart(clip)
+    for _, frame in ipairs(harness.frames) do
+        if frame.parent == clip then return harness.texturesNamed(frame, "rupee-bar-full")[1], frame end
+    end
+end
+local healClip = pieceClip(enemyBar.myHealPrediction)
+local healPart, healRow = pieceFullPart(healClip)
+check(healClip and healClip.points[2][2] == enemyBar.myHealPrediction and healClip.points[2][3] == "BOTTOMRIGHT",
+    "heal prediction: our copy is cut to the game's piece")
+check(enemyBar.myHealPrediction.alpha == 0 and enemyBar.totalAbsorbOverlay.alpha == 0,
+    "heal prediction: the game's pieces are see-through")
+check(not healClip.shown, "heal prediction: hidden while the game's piece is")
+enemyBar.myHealPrediction.shown, enemyBar.totalAbsorb.shown, enemyBar.myHealAbsorb.shown = true, true, true
+enemyBar.overAbsorbGlow.shown = true
+CompactUnitFrame_UpdateHealPrediction(enemyBar.parent.parent)
+check(healClip.shown and healPart.desaturated and colored(healPart, { r = 0, g = 0.659, b = 0.608 }, 1)
+    and healRow.alpha == 0.75, "heal prediction: shown in the game's heal green, a little see-through")
+local absorbPart = pieceFullPart(pieceClip(enemyBar.totalAbsorb))
+check(pieceClip(enemyBar.totalAbsorb).shown and colored(absorbPart, { r = 0.9, g = 0.93, b = 1 }, 1),
+    "absorb shield: a white rupee")
+local healAbsorbPart = pieceFullPart(pieceClip(enemyBar.myHealAbsorb))
+check(colored(healAbsorbPart, { r = 0.35, g = 0.12, b = 0.45 }, 1), "heal absorb: dark purple")
+check(not pieceClip(enemyBar.otherHealPrediction).shown, "heal prediction: others' heals hidden with the game's")
+local glowCopy
+for _, frame in ipairs(harness.frames) do
+    for _, texture in ipairs(frame.textures) do
+        if rawget(texture, "allPoints") == enemyBar.overAbsorbGlow then glowCopy = texture end
+    end
+end
+check(glowCopy and glowCopy.shown and glowCopy.blendMode == "ADD" and glowCopy.texture == enemyBar.overAbsorbGlow.texture,
+    "over-absorb glow: copied above our art")
+enemyBar.overAbsorbGlow.shown = false
+CompactUnitFrame_UpdateHealPrediction(enemyBar.parent.parent)
+check(not glowCopy.shown, "over-absorb glow: hidden with the game's")
+
 -- Off: our art hides, the game's art comes back as it was.
 harness.setOption("nameplates", false)
 check(not harness.nameplateArt(enemyBar).shown and enemyBar.statusBarTexture.alpha == 1
-    and enemyBar.bgTexture.alpha == 0.8 and enemyBar.deselectedOverlay.alpha == 1,
+    and enemyBar.bgTexture.alpha == 0.8 and enemyBar.deselectedOverlay.alpha == 1 and enemyBar.myHealPrediction.alpha == 1,
     "nameplates: off again, the game's bar art back")
 
 if failures > 0 then
