@@ -11,7 +11,7 @@ wow="$(cd "$repo/../.." && pwd)"
 game="${WOW_GAME_DIR:-/var/mnt/Jeux/Jeux - Installations/World of Warcraft/_forever_}"
 addons="$game/Interface/AddOns"
 saved="$game/WTF/Account/129527646#1/SavedVariables"
-probe="$wow/DevTools/DevHeartsAndRupeesProbe"
+probe="$wow/Development/DevTools/DevHeartsAndRupeesProbe"
 
 newest_shot() { find "$game/Screenshots" -maxdepth 1 -type f -printf '%T@ %p\n' 2>/dev/null | sort -n | tail -1 | cut -d' ' -f2-; }
 
@@ -26,7 +26,7 @@ cp -r "$probe" "$addons/"
 before="$(newest_shot)"
 # --enable: the probe is off for a character that never ran it (an addon list is per character);
 # game_reload.sh then reloads twice, the second one loading it.
-"$wow/DevTools/game_reload.sh" --auto --test-next --enable=DevHeartsAndRupeesProbe --runner="Hearts & Rupees session: hearts screenshot"
+"$wow/Development/DevTools/game_reload.sh" --auto --test-next --enable=DevHeartsAndRupeesProbe --runner="Hearts & Rupees session: hearts screenshot"
 status=$?
 [ "$status" -eq 0 ] || { echo "first reload: exit $status"; exit "$status"; }
 
@@ -38,7 +38,7 @@ done
 [ "$shot" != "$before" ] && echo "screenshot: $shot" || echo "no new screenshot"
 sleep 3   # the probe marks itself done 2 s after its screenshot
 
-"$wow/DevTools/game_reload.sh" --auto --no-options
+"$wow/Development/DevTools/game_reload.sh" --auto --no-options
 status=$?
 rm -rf "$addons/DevHeartsAndRupeesProbe"
 [ "$status" -eq 0 ] || { echo "second reload: exit $status"; exit "$status"; }
