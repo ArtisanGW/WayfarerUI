@@ -3,7 +3,7 @@
 #   1. installs Wayfarer UI and DevTools/DevWayfarerUIProbe
 #   2. reloads; the probe records the hearts, the player frame and the
 #      purse, and takes a screenshot
-#   3. reloads again to save the results, prints them, and removes the probe
+#   3. removes the probe, reloads again to save the results, prints them
 # Usage: tools/ingame_check.sh
 set -u
 repo="$(cd "$(dirname "$0")/.." && pwd)"
@@ -12,6 +12,9 @@ game="${WOW_GAME_DIR:-/var/mnt/Jeux/Jeux - Installations/World of Warcraft/_fore
 addons="$game/Interface/AddOns"
 saved="$game/WTF/Account/129527646#1/SavedVariables"
 probe="$wow/Development/DevTools/DevWayfarerUIProbe"
+# Never left in the game: removed on every exit, and before the reload that saves its results
+# (the game saves a loaded addon's settings with its folder gone; it then doesn't load again).
+trap 'rm -rf "$addons/DevWayfarerUIProbe"' EXIT
 
 newest_shot() { find "$game/Screenshots" -maxdepth 1 -type f -printf '%T@ %p\n' 2>/dev/null | sort -n | tail -1 | cut -d' ' -f2-; }
 
@@ -38,9 +41,9 @@ done
 [ "$shot" != "$before" ] && echo "screenshot: $shot" || echo "no new screenshot"
 sleep 3   # the probe marks itself done 2 s after its screenshot
 
+rm -rf "$addons/DevWayfarerUIProbe"
 "$wow/Development/DevTools/game_reload.sh" --auto --no-options
 status=$?
-rm -rf "$addons/DevWayfarerUIProbe"
 [ "$status" -eq 0 ] || { echo "second reload: exit $status"; exit "$status"; }
 
 # The game can finish writing the file a moment after the reload is seen.
