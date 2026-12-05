@@ -7,7 +7,7 @@
 local _, addon = ...
 
 local HEART_SIZE = 32
-local MEDIA = "Interface\\AddOns\\HeartsAndRupees\\Code\\Media\\"
+local MEDIA = "Interface\\AddOns\\WayfarerUI\\Code\\Media\\"
 local heartsFrame, healthBar, fullRow
 local emptyHearts, fullHearts = {}, {}
 
@@ -129,7 +129,7 @@ function addon.LayoutHearts()
 end
 
 local function createHearts()
-    heartsFrame = CreateFrame("Frame", "HeartsAndRupeesHearts", UIParent)
+    heartsFrame = CreateFrame("Frame", "WayfarerUIHearts", UIParent)
     -- above MEDIUM windows (bags, other addons' panels): your health stays in front
     heartsFrame:SetFrameStrata("HIGH")
 

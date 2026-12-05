@@ -231,21 +231,21 @@ end
 -- fires the load events.
 function harness.load()
     local addon = {}
-    for line in io.lines("HeartsAndRupees.toc") do
+    for line in io.lines("WayfarerUI.toc") do
         local path = line:match("^(Code[/\\].-%.lua)%s*$")
-        if path then assert(loadfile((path:gsub("\\", "/"))))("HeartsAndRupees", addon) end
+        if path then assert(loadfile((path:gsub("\\", "/"))))("WayfarerUI", addon) end
     end
     harness.addon = addon
-    harness.fire("ADDON_LOADED", "HeartsAndRupees")
+    harness.fire("ADDON_LOADED", "WayfarerUI")
     harness.fire("PLAYER_ENTERING_WORLD")
     return addon
 end
 
 -- Our frames' parts, found by what they hold.
-function harness.hearts() return HeartsAndRupeesHearts end
+function harness.hearts() return WayfarerUIHearts end
 function harness.healthBar()
     for _, frame in ipairs(harness.frames) do
-        if frame.parent == HeartsAndRupeesHearts and frame.frameType == "StatusBar" and rawget(frame, "color") and frame.color[4] == 0 then
+        if frame.parent == WayfarerUIHearts and frame.frameType == "StatusBar" and rawget(frame, "color") and frame.color[4] == 0 then
             return frame
         end
     end
@@ -254,7 +254,7 @@ end
 local function rupeeBars()
     local found = {}
     for _, frame in ipairs(harness.frames) do
-        if frame.parent == HeartsAndRupeesHearts and frame.frameType == "StatusBar" and frame ~= harness.healthBar() then
+        if frame.parent == WayfarerUIHearts and frame.frameType == "StatusBar" and frame ~= harness.healthBar() then
             found[#found + 1] = frame
         end
     end
@@ -300,7 +300,7 @@ end
 function harness.fullRupeeRow() return rowInside(harness.rupeeClip()) end
 
 function harness.setOption(key, value)
-    HeartsAndRupeesDB[key] = value
+    WayfarerUIDB[key] = value
     harness.addon.Refresh()
     harness.addon.LayoutHearts()
     harness.addon.ShowPurse()

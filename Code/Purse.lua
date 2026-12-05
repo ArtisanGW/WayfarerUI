@@ -6,7 +6,7 @@
 -- rounded top, or a ruffled one (Ruffled bag setting).
 local _, addon = ...
 
-local MEDIA = "Interface\\AddOns\\HeartsAndRupees\\Code\\Media\\"
+local MEDIA = "Interface\\AddOns\\WayfarerUI\\Code\\Media\\"
 local ICON_SIZE = 24
 local ICON_TO_TEXT_GAP, COIN_GAP, BAG_GAP = 4, 6, 12
 local NUMBER_SIZE = 14
@@ -84,7 +84,7 @@ function addon.ShowPurse()
         updateCounts()
         return
     end
-    purseFrame = CreateFrame("Frame", "HeartsAndRupeesPurse", UIParent)
+    purseFrame = CreateFrame("Frame", "WayfarerUIPurse", UIParent)
     -- below MEDIUM windows: a window opened over the purse covers it
     purseFrame:SetFrameStrata("LOW")
     purseFrame:SetSize(160, ICON_SIZE)

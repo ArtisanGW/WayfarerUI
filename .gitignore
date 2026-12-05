@@ -1,2 +1,6 @@
 # Walk-map tiles: ship the DXT5 .blp; keep the uncompressed .tga locally only.
 Code/Media/WalkMap/*.tga
+# Map art work (references, renders, swatches, tools): local only, never shipped.
+Art/
+# Feature worktrees live inside the repo: .worktrees/<branch>.
+.worktrees/

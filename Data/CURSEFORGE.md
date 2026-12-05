@@ -10,7 +10,7 @@ GPLv3
 
 A row of hearts for your health with rupees for your power under it, in place of the player frame, and a gold and free bag slots counter. Health and power fill in smoothly between the game's regen ticks. Move both in Edit Mode.
 
-Settings (Options > AddOns > Interface > Hearts & Rupees, or /hrup):
+Settings (Options > AddOns > Interface > Wayfarer UI, or /wfui):
 - Game player frame
 - Hearts
 - Rupee bar

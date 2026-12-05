@@ -1,4 +1,4 @@
-# Hearts & Rupees
+# Wayfarer UI
 
 A row of hearts for your health with rupees for your power under it, in
 place of the player frame, and a gold and free bag slots counter.
@@ -17,7 +17,7 @@ layout keeps its own positions.
 - Your power shows as a row of rupees, each an equal share of it, or as one
   long rupee bar. Mana is blue, energy gold; rage and the others take their
   power color. In a druid form your mana rupees stay, the form's power beside them.
-- Settings (Options > AddOns > Interface > Hearts & Rupees, or `/hrup`):
+- Settings (Options > AddOns > Interface > Wayfarer UI, or `/wfui`):
   - Game player frame: shows the game's player frame instead of the hearts
   - Hearts: how many hearts your full health makes (3 to 20)
   - Rupee bar: one long rupee instead of a row of rupees

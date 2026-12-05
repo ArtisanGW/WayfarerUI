@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # In-game check, run in the background with no one at the game:
-#   1. installs Hearts & Rupees and DevTools/DevHeartsAndRupeesProbe
+#   1. installs Wayfarer UI and DevTools/DevWayfarerUIProbe
 #   2. reloads; the probe records the hearts, the player frame and the
 #      purse, and takes a screenshot
 #   3. reloads again to save the results, prints them, and removes the probe
@@ -11,22 +11,22 @@ wow="$(cd "$repo/../.." && pwd)"
 game="${WOW_GAME_DIR:-/var/mnt/Jeux/Jeux - Installations/World of Warcraft/_forever_}"
 addons="$game/Interface/AddOns"
 saved="$game/WTF/Account/129527646#1/SavedVariables"
-probe="$wow/DevTools/DevHeartsAndRupeesProbe"
+probe="$wow/Development/DevTools/DevWayfarerUIProbe"
 
 newest_shot() { find "$game/Screenshots" -maxdepth 1 -type f -printf '%T@ %p\n' 2>/dev/null | sort -n | tail -1 | cut -d' ' -f2-; }
 
 # Results of an earlier run would pass for this run's.
-rm -f "$saved/DevHeartsAndRupeesProbe.lua" "$saved/DevHeartsAndRupeesProbe.lua.bak"
+rm -f "$saved/DevWayfarerUIProbe.lua" "$saved/DevWayfarerUIProbe.lua.bak"
 
-mkdir -p "$addons/HeartsAndRupees"
-cp "$repo/HeartsAndRupees.toc" "$addons/HeartsAndRupees/"
-cp -r "$repo/Code" "$addons/HeartsAndRupees/"
+mkdir -p "$addons/WayfarerUI"
+cp "$repo/WayfarerUI.toc" "$addons/WayfarerUI/"
+cp -r "$repo/Code" "$addons/WayfarerUI/"
 cp -r "$probe" "$addons/"
 
 before="$(newest_shot)"
 # --enable: the probe is off for a character that never ran it (an addon list is per character);
 # game_reload.sh then reloads twice, the second one loading it.
-"$wow/DevTools/game_reload.sh" --auto --test-next --enable=DevHeartsAndRupeesProbe --runner="Hearts & Rupees session: hearts screenshot"
+"$wow/Development/DevTools/game_reload.sh" --auto --test-next --enable=DevWayfarerUIProbe --runner="Wayfarer UI session: hearts screenshot"
 status=$?
 [ "$status" -eq 0 ] || { echo "first reload: exit $status"; exit "$status"; }
 
@@ -38,19 +38,19 @@ done
 [ "$shot" != "$before" ] && echo "screenshot: $shot" || echo "no new screenshot"
 sleep 3   # the probe marks itself done 2 s after its screenshot
 
-"$wow/DevTools/game_reload.sh" --auto --no-options
+"$wow/Development/DevTools/game_reload.sh" --auto --no-options
 status=$?
-rm -rf "$addons/DevHeartsAndRupeesProbe"
+rm -rf "$addons/DevWayfarerUIProbe"
 [ "$status" -eq 0 ] || { echo "second reload: exit $status"; exit "$status"; }
 
 # The game can finish writing the file a moment after the reload is seen.
 for _ in $(seq 1 15); do
-    grep -q '"done"' "$saved/DevHeartsAndRupeesProbe.lua" 2>/dev/null && break
+    grep -q '"done"' "$saved/DevWayfarerUIProbe.lua" 2>/dev/null && break
     sleep 1
 done
 echo "== probe results"
-cat "$saved/DevHeartsAndRupeesProbe.lua"
-echo "== HeartsAndRupees saved variables"
-cat "$saved/HeartsAndRupees.lua"
-echo "== errors naming HeartsAndRupees"
-grep -n -i "heartsandrupees" "$saved/!BugGrabber.lua" | head -20 || true
+cat "$saved/DevWayfarerUIProbe.lua"
+echo "== WayfarerUI saved variables"
+cat "$saved/WayfarerUI.lua"
+echo "== errors naming WayfarerUI"
+grep -n -i "wayfarerui" "$saved/!BugGrabber.lua" | head -20 || true

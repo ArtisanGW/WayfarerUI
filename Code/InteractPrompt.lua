@@ -9,7 +9,7 @@
 -- cursor for that target.
 local _, addon = ...
 
-local MEDIA = "Interface\\AddOns\\HeartsAndRupees\\Code\\Media\\"
+local MEDIA = "Interface\\AddOns\\WayfarerUI\\Code\\Media\\"
 local HEIGHT, ICON_SIZE, PADDING, ICON_TO_TEXT_GAP = 32, 24, 4, 6
 -- The pill art (128x32): its round left end (16 texels, 16 px) keeps its shape, the
 -- middle stretches, then fades to nothing over FADE_WIDTH.
@@ -124,7 +124,7 @@ end
 
 function addon.CreateInteractPrompt()
     if prompt then return end
-    prompt = CreateFrame("Frame", "HeartsAndRupeesInteractPrompt", UIParent)
+    prompt = CreateFrame("Frame", "WayfarerUIInteractPrompt", UIParent)
     prompt:SetFrameStrata("HIGH")
     prompt:Hide()
     createPillParts()
