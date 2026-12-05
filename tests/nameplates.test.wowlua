@@ -1,0 +1,170 @@
+-- Rupee nameplates on the game's own nameplates (Blizzard's UI loaded, wowlua's
+-- emulated client): heals on the way, absorb shields, heal absorbs and the
+-- over-absorb glow, made with the mock unit (the scenes the game can't be put in
+-- on demand). The game places its pieces; ours must show with them and cover
+-- the same span.
+-- wowlua gaps (the game does both; tests/run.lua and the in-game shots cover them):
+-- - it draws nothing inside a clipping frame (SetClipsChildren), so screenshots
+--   can't show our cut art: the checks measure it instead;
+-- - a StatusBar's fill texture keeps the bar's full width whatever the value,
+--   so the full art's cut is checked by its anchor, not its width.
+import test, expect, beforeEach, afterEach from "wowlua:test"
+import * as mock from "wowlua:mock"
+
+local HEAL_COLOR = { 0, 0.659, 0.608 }
+local SHIELD_COLOR = { 0.9, 0.93, 1 }
+local HEAL_ABSORB_COLOR = { 0.35, 0.12, 0.45 }
+
+local function forEachFrame(frame, visit)
+    visit(frame)
+    for _, child in ipairs({ frame:GetChildren() }) do forEachFrame(child, visit) end
+end
+
+-- Our clip cut at a game texture: its right edge is anchored to that texture.
+local function clipAt(healthBar, gameTexture)
+    local found
+    forEachFrame(healthBar, function(frame)
+        if frame:DoesClipChildren() then
+            for index = 1, frame:GetNumPoints() do
+                local _, relativeTo = frame:GetPoint(index)
+                if relativeTo == gameTexture then found = frame end
+            end
+        end
+    end)
+    return found
+end
+
+-- The first shown texture under a clip (its art: long rupee or row).
+local function shownArt(clip)
+    local found
+    forEachFrame(clip, function(frame)
+        for _, region in ipairs({ frame:GetRegions() }) do
+            if not found and region:IsShown() and region.GetVertexColor then found = region end
+        end
+    end)
+    return found
+end
+
+local function expectSpan(clip, gameTexture)
+    expect(clip).toBeVisible()
+    expect(clip:GetRight()).toBeCloseTo(gameTexture:GetRight(), 1)
+    expect(clip:GetWidth()).toBeGreaterThan(0)
+end
+
+local function expectColor(region, color)
+    local red, green, blue = region:GetVertexColor()
+    expect(red).toBeCloseTo(color[1], 2)
+    expect(green).toBeCloseTo(color[2], 2)
+    expect(blue).toBeCloseTo(color[3], 2)
+end
+
+local boar
+
+local function healthBar()
+    return C_NamePlate.GetNamePlateForUnit("target").UnitFrame.HealthBarsContainer.healthBar
+end
+
+beforeEach(function()
+    Settings.SetValue("WayfarerUI_nameplates", true)
+    boar = mock.spawnUnit({ name = "Boar", reaction = "hostile", distance = 10, healthMax = 100 })
+    boar:showNameplate()
+    mock.player:target(boar)
+    mock.advanceFrames(2)
+end)
+
+afterEach(function()
+    Settings.SetValue("WayfarerUI_nameplates", false)
+    Settings.SetValue("WayfarerUI_nameplateRupees", false)
+end)
+
+@test("the game's health art goes see-through, our full art is cut at its fill")
+local function fullArt()
+    boar:damage(50)
+    mock.advanceFrames(1)
+    local bar = healthBar()
+    expect(UnitHealth("target")).toBeCloseTo(50, 0)
+    expect(bar:GetStatusBarTexture():GetAlpha()).toBe(0)
+    expect(bar.bgTexture:GetAlpha()).toBe(0)
+    expectSpan(clipAt(bar, bar:GetStatusBarTexture()), bar:GetStatusBarTexture())
+end
+
+@test("heals on the way and an absorb shield: green and white, over the game's pieces")
+local function healsAndShield()
+    boar:damage(50)
+    boar:setIncomingHeal(20)
+    boar:setAbsorb(15)
+    mock.advanceFrames(1)
+    local bar = healthBar()
+    expect(bar.myHealPrediction).toBeShown()
+    expect(bar.myHealPrediction:GetAlpha()).toBe(0)
+    local heal = clipAt(bar, bar.myHealPrediction)
+    expectSpan(heal, bar.myHealPrediction)
+    expect(heal:GetLeft()).toBeCloseTo(bar.myHealPrediction:GetLeft(), 1)
+    expectColor(shownArt(heal), HEAL_COLOR)
+    expect(bar.totalAbsorb).toBeShown()
+    local shield = clipAt(bar, bar.totalAbsorb)
+    expectSpan(shield, bar.totalAbsorb)
+    expect(shield:GetLeft()).toBeCloseTo(bar.totalAbsorb:GetLeft(), 1)
+    expectColor(shownArt(shield), SHIELD_COLOR)
+end
+
+@test("a heal absorb: dark purple, over the game's piece")
+local function healAbsorb()
+    boar:damage(50)
+    boar:setHealAbsorb(20)
+    mock.advanceFrames(1)
+    local bar = healthBar()
+    expect(bar.myHealAbsorb).toBeShown()
+    local absorb = clipAt(bar, bar.myHealAbsorb)
+    expectSpan(absorb, bar.myHealAbsorb)
+    expect(absorb:GetLeft()).toBeCloseTo(bar.myHealAbsorb:GetLeft(), 1)
+    expectColor(shownArt(absorb), HEAL_ABSORB_COLOR)
+    expect(clipAt(bar, bar.myHealPrediction)).never.toBeVisible()
+    expect(clipAt(bar, bar.totalAbsorb)).never.toBeVisible()
+end
+
+@test("a shield past full health: the game's glow, ours over our art")
+local function overAbsorb()
+    boar:damage(10)
+    boar:setAbsorb(30)
+    mock.advanceFrames(1)
+    local bar = healthBar()
+    expect(bar.overAbsorbGlow).toBeShown()
+    local glow
+    forEachFrame(bar, function(frame)
+        for _, region in ipairs({ frame:GetRegions() }) do
+            if region ~= bar.overAbsorbGlow and region:GetNumPoints() > 0
+                and select(2, region:GetPoint(1)) == bar.overAbsorbGlow then glow = region end
+        end
+    end)
+    expect(glow).toBeShown()
+    expect(glow:GetBlendMode()).toBe("ADD")
+    boar:setAbsorb(0)
+    mock.advanceFrames(1)
+    expect(glow).never.toBeShown()
+end
+
+@test("the pieces follow in the row of rupees")
+local function rowOfRupees()
+    Settings.SetValue("WayfarerUI_nameplateRupees", true)
+    boar:damage(50)
+    boar:setIncomingHeal(20)
+    mock.advanceFrames(1)
+    local bar = healthBar()
+    local heal = clipAt(bar, bar.myHealPrediction)
+    expectSpan(heal, bar.myHealPrediction)
+    expect(shownArt(heal):GetWidth()).toBeCloseTo(bar:GetWidth() / 5 - 2, 1)
+end
+
+@test("off: the game's art comes back, ours hides")
+local function off()
+    boar:damage(50)
+    boar:setIncomingHeal(20)
+    mock.advanceFrames(1)
+    Settings.SetValue("WayfarerUI_nameplates", false)
+    mock.advanceFrames(1)
+    local bar = healthBar()
+    expect(bar:GetStatusBarTexture():GetAlpha()).toBe(1)
+    expect(bar.myHealPrediction:GetAlpha()).toBe(1)
+    expect(clipAt(bar, bar.myHealPrediction)).never.toBeVisible()
+end

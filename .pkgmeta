@@ -8,6 +8,9 @@ ignore:
   - Data
   - tests
   - tools
+  # wowlua's test setup (tests/run_wowlua.sh)
+  - wowlua.json
+  - wowlua.lock
 
 # The changelog shown with each release: written by hand, not built from commit messages.
 manual-changelog:
