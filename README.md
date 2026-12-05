@@ -31,12 +31,6 @@ layout keeps its own positions.
   - Bag icon last: the bag after the free slots number (off: before it)
   - Cord color: the bag cord in Guild Wars colors: purple, red, blue, gold or green
   - Ruffled bag: the bag with a ruffled top (off: a rounded top)
-  - Walk map: over the minimap and the zone map (Shift+M), a Zelda-style map of
-    the ground you can walk on (The Barrens for now); north stays up
-  - Zone map zoom out: how many times farther out than the minimap the zone map
-    opens, centered on you (2x to 7x, 3x by default); it follows you as you move
-  - Zone map size: how big the zone map is (50% to 200%); you can also drag the
-    handle in its bottom right corner
 
 ## Your own art
 

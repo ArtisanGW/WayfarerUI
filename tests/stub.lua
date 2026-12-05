@@ -83,7 +83,6 @@ local function newFrame(frameType, parent)
     end
     function frame:CreateMaskTexture() return newRegion() end
     function frame:GetWidth() return rawget(self, "width") or 0 end
-    function frame:GetLeft() return rawget(self, "left") or 0 end
     function frame:CreateFontString()
         local fontString = newRegion()
         self.fontStrings[#self.fontStrings + 1] = fontString
@@ -213,73 +212,6 @@ function harness.editMode(open) editModeCallbacks[open and "EditMode.Enter" or "
 function harness.setLayout(layoutName)
     harness.layoutName = layoutName
     harness.fire("EDIT_MODE_LAYOUTS_UPDATED")
-end
-
--- The walk map: the minimap, the player's map position, and the zone map (Shift+M).
-Clamp = function(value, minimum, maximum) return math.min(math.max(value, minimum), maximum) end
-CreateFromMixins = function(...)
-    local object = {}
-    for _, mixin in ipairs({ ... }) do for key, value in pairs(mixin) do object[key] = value end end
-    return object
-end
-MapCanvasDataProviderMixin = {}
-function MapCanvasDataProviderMixin:OnAdded(map) self.owningMap = map end
-function MapCanvasDataProviderMixin:GetMap() return self.owningMap end
-local addOnLoadedCallbacks = {}
-EventUtil = { ContinueOnAddOnLoaded = function(name, callback)
-    addOnLoadedCallbacks[name] = addOnLoadedCallbacks[name] or {}
-    table.insert(addOnLoadedCallbacks[name], callback)
-end }
-Minimap = newFrame("Frame", UIParent)
-Minimap.width, Minimap.height, Minimap.zoom = 140, 140, 0
-function Minimap:GetWidth() return self.width end
-function Minimap:GetZoom() return self.zoom end
--- harness.mapID: the map the player is on; harness.mapPosition: { x, y } on it (0-1).
-C_Map = {
-    GetBestMapForUnit = function() return harness.mapID end,
-    GetMapInfo = function() return nil end,
-    GetPlayerMapPosition = function(mapID)
-        if mapID ~= harness.mapID or not harness.mapPosition then return nil end
-        return { x = harness.mapPosition[1], y = harness.mapPosition[2] }
-    end,
-}
-GetPlayerFacing = function() return 0 end
-harness.cursorX, harness.cursorY = 0, 0
-GetCursorPosition = function() return harness.cursorX, harness.cursorY end
-
--- Loads the zone map with a canvas childWidth wide, two zoom levels of its own.
-function harness.loadZoneMap(childWidth)
-    local map = newFrame("Frame", UIParent)
-    map.canvas = newFrame("Frame", map)
-    map.canvas.width, map.canvas.height = childWidth, childWidth * 2 / 3
-    local scroll = newFrame("ScrollFrame", map)
-    scroll.Child = newFrame("Frame", scroll)
-    scroll.Child.width = childWidth
-    function scroll.Child:GetWidth() return self.width end
-    scroll.mapID = harness.mapID
-    function scroll:CreateZoomLevels() self.zoomLevels = { { scale = 0.3, layerIndex = 1 }, { scale = 0.42, layerIndex = 1 } } end
-    function scroll:ResetZoom() self:InstantPanAndZoom(self.zoomLevels[1].scale, 0.5, 0.5, true) end
-    function scroll:OnCanvasSizeChanged()
-        self:CreateZoomLevels()
-        self:ResetZoom()
-    end
-    function scroll:GetScaleForMinZoom() return self.zoomLevels[1].scale end
-    function scroll:GetScaleForMaxZoom() return self.zoomLevels[#self.zoomLevels].scale end
-    function scroll:InstantPanAndZoom(scale, panX, panY)
-        self.scale, self.panTarget = scale, { panX, panY }
-    end
-    function scroll:SetPanTarget(panX, panY) self.panTarget = { panX, panY } end
-    scroll.scrollXExtentsMin, scroll.scrollXExtentsMax, scroll.scrollYExtentsMin, scroll.scrollYExtentsMax = 0, 1, 0, 1
-    map.ScrollContainer = scroll
-    function map:AddDataProvider(provider) provider:OnAdded(self) end
-    function map:GetCanvas() return self.canvas end
-    function map:GetPinFrameLevelsManager() return { GetValidFrameLevel = function() return 3 end } end
-    function map:GetMapID() return scroll.mapID end
-    function map:GetGlobalAlpha() return 1 end
-    BattlefieldMapFrame = map
-    scroll:OnCanvasSizeChanged()
-    for _, callback in ipairs(addOnLoadedCallbacks.Blizzard_BattlefieldMap) do callback() end
-    return map
 end
 
 -- Dragging a frame's Edit Mode box: where the game leaves it after the drag.

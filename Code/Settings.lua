@@ -60,22 +60,6 @@ function addon.RegisterSettings()
         function(value) return addon.CORD_COLORS[value].name end, addon.ShowPurse)
     addCheckbox(category, "ruffledBag", "Ruffled bag", "Gives the bag a ruffled top. Off: a rounded top.",
         addon.ShowPurse)
-
-    addCheckbox(category, "walkMap", "Walk map",
-        "Over the minimap and the zone map (Shift+M): the ground you can walk on, The Barrens for now.",
-        addon.RefreshWalkMap)
-    addCheckbox(category, "walkMapOnMinimap", "On the minimap",
-        "Draws the walk map over the minimap. Off: the game minimap shows (Walk map on).",
-        addon.RefreshWalkMap)
-    addSlider(category, "zoneMapZoomOut", "Zone map zoom out",
-        "How many times farther out than the minimap the zone map opens, centered on you (Walk map on).",
-        addon.ZONE_MAP_ZOOM_OUT_MIN, addon.ZONE_MAP_ZOOM_OUT_MAX, 1,
-        function(value) return value .. "x" end, addon.RefreshWalkMap)
-    addSlider(category, "zoneMapSize", "Zone map size",
-        "How big the zone map (Shift+M) is. You can also drag the handle in its bottom right corner.",
-        addon.ZONE_MAP_SIZE_MIN, addon.ZONE_MAP_SIZE_MAX, 0.1,
-        function(value) return string.format("%d%%", value * 100 + 0.5) end, addon.ApplyZoneMapSize)
-
 end
 
 local function openSettings()
