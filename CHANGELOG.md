@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- A row of hearts for your health in Guild Wars health red, in place of the player frame.
+- A row of hearts for your health in Guild Wars health red, faceted with a glint like the rupees, in place of the player frame.
 - Health and power fill in smoothly between the game's regen ticks, at the ticks' own pace; losses show at once.
 - Under them, rupees for your power: a row of 2 to 5 rupees (on their side or standing up), or one long rupee bar. Blue for mana, gold for energy, the power color for rage and the others.
 - Druid forms: your mana rupees stay, the form's rage or energy rupees sit beside them, ending with the hearts.
