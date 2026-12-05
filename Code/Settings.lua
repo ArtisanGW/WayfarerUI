@@ -1,10 +1,10 @@
--- The settings page (Options > AddOns > Interface > Hearts & Rupees): a checkbox and sliders,
--- so the controller can move through the page. /hrup and the addon
+-- The settings page (Options > AddOns > Interface > Wayfarer UI): a checkbox and sliders,
+-- so the controller can move through the page. /wfui and the addon
 -- compartment open it.
 local _, addon = ...
 
 local function addSlider(category, key, label, tooltip, minimum, maximum, step, formatter, onChange)
-    local variableName = "HeartsAndRupees_" .. key
+    local variableName = "WayfarerUI_" .. key
     local setting = Settings.RegisterAddOnSetting(category, variableName, key, addon.Settings(),
         Settings.VarType.Number, label, addon.DEFAULTS[key])
     local options = Settings.CreateSliderOptions(minimum, maximum, step)
@@ -14,7 +14,7 @@ local function addSlider(category, key, label, tooltip, minimum, maximum, step, 
 end
 
 local function addCheckbox(category, key, label, tooltip, onChange)
-    local variableName = "HeartsAndRupees_" .. key
+    local variableName = "WayfarerUI_" .. key
     local setting = Settings.RegisterAddOnSetting(category, variableName, key, addon.Settings(),
         Settings.VarType.Boolean, label, addon.DEFAULTS[key])
     Settings.CreateCheckbox(category, setting, tooltip)
@@ -23,14 +23,14 @@ end
 
 function addon.RegisterSettings()
     if not (Settings and Settings.RegisterVerticalLayoutCategory and Settings.RegisterAddOnSetting) then return end
-    local category = addon.SettingsGroup.Register("Interface", "Hearts & Rupees")
+    local category = addon.SettingsGroup.Register("Interface", "Wayfarer UI")
     addon.category = category
 
-    local setting = Settings.RegisterAddOnSetting(category, "HeartsAndRupees_gamePlayerFrame", "gamePlayerFrame",
+    local setting = Settings.RegisterAddOnSetting(category, "WayfarerUI_gamePlayerFrame", "gamePlayerFrame",
         addon.Settings(), Settings.VarType.Boolean, "Game player frame", addon.DEFAULTS.gamePlayerFrame)
     Settings.CreateCheckbox(category, setting,
         "Shows the game's player frame instead of the hearts. In a fight, it changes when the fight ends.")
-    Settings.SetOnValueChangedCallback("HeartsAndRupees_gamePlayerFrame", function() addon.Refresh() end)
+    Settings.SetOnValueChangedCallback("WayfarerUI_gamePlayerFrame", function() addon.Refresh() end)
 
     addSlider(category, "hearts", "Hearts", "How many hearts your full health makes.", 3, 20, 1)
 
@@ -47,7 +47,7 @@ function addon.RegisterSettings()
 
     addSlider(category, "scale", "Scale", "The size of the hearts.", 0.5, 2, 0.1,
         function(value) return string.format("%d%%", value * 100 + 0.5) end)
-    addon.TextSize.AddSlider(category, "HeartsAndRupees_textSize", addon.Settings())
+    addon.TextSize.AddSlider(category, "WayfarerUI_textSize", addon.Settings())
 
     addCheckbox(category, "interactPrompt", "Interact prompt",
         "Next to what you can interact with: the button to press and what it does, like A Talk.",
@@ -82,10 +82,10 @@ local function openSettings()
     if addon.category then Settings.OpenToCategory(addon.category:GetID()) end
 end
 
-function HeartsAndRupees_OnAddonCompartmentClick()
+function WayfarerUI_OnAddonCompartmentClick()
     openSettings()
 end
 
-SLASH_HEARTSANDRUPEES1 = "/hrup"
-SLASH_HEARTSANDRUPEES2 = "/heartsandrupees"
-SlashCmdList.HEARTSANDRUPEES = openSettings
+SLASH_WAYFARERUI1 = "/wfui"
+SLASH_WAYFARERUI2 = "/wayfarerui"
+SlashCmdList.WAYFARERUI = openSettings

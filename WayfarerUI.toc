@@ -1,15 +1,15 @@
 ## Interface: 16001
-## Title: Hearts & Rupees
-## Notes: A row of hearts for your health with rupees for your power under it, in place of the player frame, a gold and free bag slots counter, and a walk map of the ground you can walk on over the minimap and the zone map. Commands: /hrup.
+## Title: Wayfarer UI
+## Notes: A row of hearts for your health with rupees for your power under it, in place of the player frame, a gold and free bag slots counter, and a walk map of the ground you can walk on over the minimap and the zone map. Commands: /wfui.
 ## Author: Artisan
 ## Version: @project-version@
-## SavedVariables: HeartsAndRupeesDB
+## SavedVariables: WayfarerUIDB
 ## Category: Unreleased Interface
-## IconTexture: Interface\AddOns\HeartsAndRupees\Code\Media\icon-64.png
-## AddonCompartmentFunc: HeartsAndRupees_OnAddonCompartmentClick
+## IconTexture: Interface\AddOns\WayfarerUI\Code\Media\icon-64.png
+## AddonCompartmentFunc: WayfarerUI_OnAddonCompartmentClick
 
 Code/SettingsGroup.lua
-Code/HeartsAndRupees.lua
+Code/WayfarerUI.lua
 Code/TextSize.lua
 Code/Placement.lua
 Code/Hearts.lua

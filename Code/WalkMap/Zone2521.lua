@@ -1,4 +1,4 @@
--- Made by DevTools terrain_map/export_heartsandrupees.py 2521; don't edit.
+-- Made by DevTools terrain_map/export_wayfarermap.py 2521; don't edit.
 local _, addon = ...
 addon.walkMapZones = addon.walkMapZones or {}
 addon.walkMapZones[2521] = {
@@ -14,5 +14,5 @@ addon.walkMapZones[2521] = {
     tileSize = 1024,
     tileRows = 6,
     tileColumns = 8,
-    tilePath = "Interface\\AddOns\\HeartsAndRupees\\Code\\Media\\WalkMap\\Zone2521_",
+    tilePath = "Interface\\AddOns\\WayfarerUI\\Code\\Media\\WalkMap\\Zone2521_",
 }

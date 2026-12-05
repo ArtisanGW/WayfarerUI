@@ -1,4 +1,4 @@
--- Hearts & Rupees, with stand-ins for the game.
+-- Wayfarer UI, with stand-ins for the game.
 -- From the repo root: tests/run_both.sh (or luajit tests/run.lua)
 local harness = dofile("tests/stub.lua")
 local failures = 0
@@ -8,14 +8,14 @@ end
 
 harness.money, harness.freeSlots = 12345678, 17
 -- Saved by an earlier build that couldn't read the layout name.
-HeartsAndRupeesDB = { positions = { default = { purse = { "LEFT", "LEFT", 360, -82 } } } }
+WayfarerUIDB = { positions = { default = { purse = { "LEFT", "LEFT", 360, -82 } } } }
 harness.load()
 
 -- Defaults.
-check(HeartsAndRupeesDB.gamePlayerFrame == false and HeartsAndRupeesDB.hearts == 10 and HeartsAndRupeesDB.scale == 1
-    and HeartsAndRupeesDB.textSize == 12 and HeartsAndRupeesDB.rupeeBar == false and HeartsAndRupeesDB.rupees == 5
-    and HeartsAndRupeesDB.uprightRupees == false and HeartsAndRupeesDB.coinIconsFirst == false and HeartsAndRupeesDB.bagIconLast == false and HeartsAndRupeesDB.goldShade == 1
-    and HeartsAndRupeesDB.cordColor == 1 and HeartsAndRupeesDB.ruffledBag == false,
+check(WayfarerUIDB.gamePlayerFrame == false and WayfarerUIDB.hearts == 10 and WayfarerUIDB.scale == 1
+    and WayfarerUIDB.textSize == 12 and WayfarerUIDB.rupeeBar == false and WayfarerUIDB.rupees == 5
+    and WayfarerUIDB.uprightRupees == false and WayfarerUIDB.coinIconsFirst == false and WayfarerUIDB.bagIconLast == false and WayfarerUIDB.goldShade == 1
+    and WayfarerUIDB.cordColor == 1 and WayfarerUIDB.ruffledBag == false,
     "defaults: hearts on, 10 hearts, 5 rupees on their side, scale 100%, text 12")
 
 -- The game's player frame goes under a hidden frame; the hearts show.
@@ -23,15 +23,15 @@ local hearts = harness.hearts()
 check(PlayerFrame.parent ~= UIParent and PlayerFrame.parent.shown == false, "the player frame is under a hidden frame")
 check(hearts and hearts.shown, "the hearts show")
 check(hearts.strata == "HIGH", "the hearts draw in front of MEDIUM windows")
-check(HeartsAndRupeesPurse.strata == "LOW", "the purse draws behind MEDIUM windows")
+check(WayfarerUIPurse.strata == "LOW", "the purse draws behind MEDIUM windows")
 check(harness.shownTextures(hearts, "heart-empty") == 10, "10 empty hearts")
 check(harness.shownTextures(harness.fullRow(), "heart-full") == 10, "10 full hearts")
 -- The game finds a PNG only by its full name: with no extension it looks for .blp/.tga.
 local allNamed = true
-for _, frame in ipairs({ hearts, harness.fullRow(), HeartsAndRupeesPurse }) do
+for _, frame in ipairs({ hearts, harness.fullRow(), WayfarerUIPurse }) do
     for _, texture in ipairs(frame.textures) do
         local file = rawget(texture, "texture")
-        if file and file:find("HeartsAndRupees", 1, true) and not file:find("%.png$") then allNamed = false end
+        if file and file:find("WayfarerUI", 1, true) and not file:find("%.png$") then allNamed = false end
     end
 end
 check(allNamed, "every art file is named with its .png extension")
@@ -139,7 +139,7 @@ check(desaturated and color[3] == 0, "rage tints the empty rupees too")
 harness.setPowerType(Enum.PowerType.Energy, "ENERGY")
 check(drawnAs(fullRupee, "rupee-full-energy") and drawnAs(emptyRupee, "rupee-empty-energy"),
     "energy shows its own gold rupees, full and empty")
-local goldCoin = HeartsAndRupeesPurse.textures[1]
+local goldCoin = WayfarerUIPurse.textures[1]
 local function coinIs(file)
     local ending = "\\" .. file .. ".png"
     return goldCoin.texture:sub(-#ending) == ending
@@ -162,7 +162,7 @@ harness.setOption("rupees", 5)
 check(drawnAs(harness.texturesNamed(rupeeRow, "rupee-full-energy")[5], "rupee-full-energy")
     and harness.shownTextures(rupeeRow, "rupee-full") == 5, "back to 5 rupees, in the energy gold")
 harness.setOption("rupees", 10)
-check(HeartsAndRupeesDB.rupees == 5 and harness.shownTextures(rupeeRow, "rupee-full") == 5,
+check(WayfarerUIDB.rupees == 5 and harness.shownTextures(rupeeRow, "rupee-full") == 5,
     "10 rupees saved by an earlier build come back as 5")
 
 -- A druid in cat form: mana keeps its place, energy lines up with the hearts' end.
@@ -232,7 +232,7 @@ check(hearts.scale == 1.5, "scale reaches the hearts")
 
 -- Purse: money in its two largest coins and free slots, updated on the game's events.
 -- Textures in creation order: first coin, second coin, bag; font strings the same.
-local purse = HeartsAndRupeesPurse
+local purse = WayfarerUIPurse
 local function purseShows(firstText, firstCoin, secondText, secondCoin)
     local firstIcon, secondIcon = purse.textures[1], purse.textures[2]
     local first, second = purse.fontStrings[1], purse.fontStrings[2]
@@ -326,17 +326,17 @@ harness.editMode(true)
 check(box.shown, "Edit Mode shows the move box")
 harness.editMode(false)
 check(not box.shown, "leaving Edit Mode hides the move box")
-local saved = HeartsAndRupeesDB.positions["Artisan Wide"].hearts
+local saved = WayfarerUIDB.positions["Artisan Wide"].hearts
 check(saved[1] == "TOPLEFT" and saved[3] == 400 and saved[4] == -300, "the dragged position is saved for the layout")
 harness.setLayout("Artisan Gamepad")
 check(hearts.points[1][4] == 16 and hearts.points[1][5] == -16, "another layout puts the hearts at the default spot")
 harness.setLayout("Artisan Wide")
 check(hearts.points[1][4] == 400 and hearts.points[1][5] == -300, "back to the first layout puts them where they were dragged")
-check(HeartsAndRupeesDB.positions.default == nil and HeartsAndRupeesDB.positions["Artisan Wide"].purse[3] == 360,
+check(WayfarerUIDB.positions.default == nil and WayfarerUIDB.positions["Artisan Wide"].purse[3] == 360,
     "positions saved under default move to the layout in use")
-check(HeartsAndRupeesPurse.points[1][1] == "LEFT" and HeartsAndRupeesPurse.points[1][4] == 360, "the moved purse keeps its spot")
+check(WayfarerUIPurse.points[1][1] == "LEFT" and WayfarerUIPurse.points[1][4] == 360, "the moved purse keeps its spot")
 harness.setLayout("Artisan Gamepad")
-check(HeartsAndRupeesPurse.points[1][1] == "BOTTOMLEFT" and HeartsAndRupeesPurse.points[1][4] == 16,
+check(WayfarerUIPurse.points[1][1] == "BOTTOMLEFT" and WayfarerUIPurse.points[1][4] == 16,
     "a layout with no saved spot puts the purse at the bottom left")
 
 -- Snapping, as the game's Edit Mode: our frames (with a key), the game's frames, the grid; 8 px range.
@@ -360,7 +360,7 @@ check(moveX == 4 and moveY == -3, "the grid: edges snap to its lines")
 harness.editMode(true)
 local heartsBox, purseBox = box, nil
 for _, candidate in ipairs(harness.frames) do
-    if candidate.parent == HeartsAndRupeesPurse and candidate.scripts.OnDragStart then purseBox = candidate end
+    if candidate.parent == WayfarerUIPurse and candidate.scripts.OnDragStart then purseBox = candidate end
 end
 heartsBox.scripts.OnMouseDown(heartsBox)
 check(heartsBox.keyboard and not purseBox.keyboard, "a click selects a box: it takes the arrow keys")
@@ -370,7 +370,7 @@ check(hearts.points[#hearts.points][4] == startX + 1 and heartsBox.propagate == 
 harness.shift = true
 heartsBox.scripts.OnKeyDown(heartsBox, "UP")
 harness.shift = false
-local position = HeartsAndRupeesDB.positions["Artisan Gamepad"].hearts
+local position = WayfarerUIDB.positions["Artisan Gamepad"].hearts
 check(position[3] == startX + 1 and position[4] == hearts.points[#hearts.points][5] and position[4] == -16 + 10,
     "Shift+up: 10 px, saved")
 heartsBox.scripts.OnKeyDown(heartsBox, "M")
@@ -382,29 +382,29 @@ check(not purseBox.keyboard, "selecting a game frame unselects ours")
 
 -- Dropped against the hearts, the purse sticks to them; dragged away, it comes loose.
 hearts.rect = { 400, 700, 320, 50 }
-HeartsAndRupeesPurse.rect = { 403, 655, 160, 40 }
-harness.drag(HeartsAndRupeesPurse, "TOPLEFT", "TOPLEFT", 0, 0)
-local pursePosition = HeartsAndRupeesDB.positions["Artisan Gamepad"].purse
-check(pursePosition[5] == "hearts" and HeartsAndRupeesPurse.points[1][2] == hearts
-    and HeartsAndRupeesPurse.points[1][4] == 0 and HeartsAndRupeesPurse.points[1][5] == -50,
+WayfarerUIPurse.rect = { 403, 655, 160, 40 }
+harness.drag(WayfarerUIPurse, "TOPLEFT", "TOPLEFT", 0, 0)
+local pursePosition = WayfarerUIDB.positions["Artisan Gamepad"].purse
+check(pursePosition[5] == "hearts" and WayfarerUIPurse.points[1][2] == hearts
+    and WayfarerUIPurse.points[1][4] == 0 and WayfarerUIPurse.points[1][5] == -50,
     "dropped under the hearts: the purse sticks to them, lined up")
 harness.setLayout("Artisan Wide")
 harness.setLayout("Artisan Gamepad")
-check(HeartsAndRupeesPurse.points[1][2] == hearts, "the purse stays stuck to the hearts after a layout change")
-HeartsAndRupeesPurse.rect = { 900, 300, 160, 40 }
-harness.drag(HeartsAndRupeesPurse, "TOPLEFT", "TOPLEFT", 0, 0)
-check(HeartsAndRupeesDB.positions["Artisan Gamepad"].purse[5] == nil and HeartsAndRupeesPurse.points[1][2] == UIParent,
+check(WayfarerUIPurse.points[1][2] == hearts, "the purse stays stuck to the hearts after a layout change")
+WayfarerUIPurse.rect = { 900, 300, 160, 40 }
+harness.drag(WayfarerUIPurse, "TOPLEFT", "TOPLEFT", 0, 0)
+check(WayfarerUIDB.positions["Artisan Gamepad"].purse[5] == nil and WayfarerUIPurse.points[1][2] == UIParent,
     "dragged away: the purse comes loose")
 harness.snap = false
-HeartsAndRupeesPurse.rect = { 403, 655, 160, 40 }
-harness.drag(HeartsAndRupeesPurse, "TOPLEFT", "TOPLEFT", 0, 0)
-check(HeartsAndRupeesDB.positions["Artisan Gamepad"].purse[5] == nil, "the game's Snap off: no snapping, no sticking")
+WayfarerUIPurse.rect = { 403, 655, 160, 40 }
+harness.drag(WayfarerUIPurse, "TOPLEFT", "TOPLEFT", 0, 0)
+check(WayfarerUIDB.positions["Artisan Gamepad"].purse[5] == nil, "the game's Snap off: no snapping, no sticking")
 harness.snap = true
 harness.editMode(false)
 check(not heartsBox.keyboard and not purseBox.keyboard, "leaving Edit Mode unselects")
 
 -- The interact prompt: off by default; on, next to what the controller can interact with.
-local prompt = HeartsAndRupeesInteractPrompt
+local prompt = WayfarerUIInteractPrompt
 local promptWord = prompt.fontStrings[1]
 local promptButton
 for _, frame in ipairs(harness.frames) do
@@ -413,8 +413,8 @@ end
 local namePlate = harness.namePlate()
 harness.interact = { inRange = true, cursor = "Pickup", namePlate = namePlate }
 harness.fire("PLAYER_SOFT_INTERACT_CHANGED")
-check(HeartsAndRupeesDB.interactPrompt == false and not prompt.shown, "interact prompt: off by default")
-HeartsAndRupeesDB.interactPrompt = true
+check(WayfarerUIDB.interactPrompt == false and not prompt.shown, "interact prompt: off by default")
+WayfarerUIDB.interactPrompt = true
 harness.addon.RefreshInteractPrompt()
 check(prompt.shown and promptWord.text == "Talk" and promptButton and promptButton.inputKey == "PAD3",
     "interact prompt: an NPC in reach (the game's Pickup cursor) shows the game's interact button (left face) and Talk")
@@ -435,10 +435,10 @@ check(namePlate.UnitFrame.SoftTargetFrame.alpha == 1, "interact prompt: the NPC 
 local veinPlate = harness.namePlate()
 harness.interact.namePlate = veinPlate
 harness.addon.RefreshInteractPrompt()
-HeartsAndRupeesDB.interactPrompt = false
+WayfarerUIDB.interactPrompt = false
 harness.addon.RefreshInteractPrompt()
 check(not prompt.shown and veinPlate.UnitFrame.SoftTargetFrame.alpha == 1, "interact prompt: turned off, the game's icon is back")
-HeartsAndRupeesDB.interactPrompt = true
+WayfarerUIDB.interactPrompt = true
 harness.interact.namePlate = nil
 harness.interact.cursor = "SomethingNew"
 harness.addon.RefreshInteractPrompt()
@@ -469,12 +469,12 @@ local function minimapChildren()
     end
     return children
 end
-check(HeartsAndRupeesDB.walkMap == false and HeartsAndRupeesDB.zoneMapZoomOut == 3, "walk map: off by default, zone map 3x")
+check(WayfarerUIDB.walkMap == false and WayfarerUIDB.zoneMapZoomOut == 3, "walk map: off by default, zone map 3x")
 check(#minimapChildren() == 0, "walk map: off, nothing over the minimap")
 
 -- On, in The Barrens: the picture over the minimap, the 9x13 tiles from our folder.
 harness.mapID, harness.mapPosition = 1413, { 0.5, 0.5 }
-HeartsAndRupeesDB.walkMap = true
+WayfarerUIDB.walkMap = true
 harness.addon.RefreshWalkMap()
 local walkOverlay = minimapChildren()[1]
 local walkView
@@ -485,7 +485,7 @@ local walkTiles = 0
 for _, frame in ipairs(harness.frames) do
     for _, texture in ipairs(frame.textures) do
         local file = rawget(texture, "texture")
-        if file and file:find("HeartsAndRupees\\Code\\Media\\WalkMap\\Zone1413_", 1, true) and texture.shown then
+        if file and file:find("WayfarerUI\\Code\\Media\\WalkMap\\Zone1413_", 1, true) and texture.shown then
             walkTiles = walkTiles + 1
         end
     end
@@ -525,28 +525,28 @@ zoneLayer.scripts.OnUpdate()
 check(zoneScroll.panTarget[1] == 0.3, "zone map: standing still, a drag stays")
 
 -- The slider: 5x.
-HeartsAndRupeesDB.zoneMapZoomOut = 5
+WayfarerUIDB.zoneMapZoomOut = 5
 harness.addon.RefreshWalkMap()
 check(math.abs(zoneMapZoomOut() - 5) < 1e-6, "zone map: the slider sets 5x")
 
 -- On the minimap: on by default; off hides the minimap overlay but leaves the zone map.
-check(HeartsAndRupeesDB.walkMapOnMinimap == true, "walk map: on the minimap by default")
-HeartsAndRupeesDB.walkMapOnMinimap = false
+check(WayfarerUIDB.walkMapOnMinimap == true, "walk map: on the minimap by default")
+WayfarerUIDB.walkMapOnMinimap = false
 harness.addon.RefreshWalkMap()
 check(not walkOverlay.shown and zoneLayer.shown,
     "walk map: on the minimap off, the game minimap shows, the zone map stays")
-HeartsAndRupeesDB.walkMapOnMinimap = true
+WayfarerUIDB.walkMapOnMinimap = true
 harness.addon.RefreshWalkMap()
 check(walkOverlay.shown, "walk map: on the minimap back on, drawn again")
 
 -- Off again: nothing over the minimap or on the zone map, the game's own wheel steps.
-HeartsAndRupeesDB.walkMap = false
+WayfarerUIDB.walkMap = false
 harness.addon.RefreshWalkMap()
 check(not walkOverlay.shown and not zoneLayer.shown and #zoneScroll.zoomLevels == 2,
     "walk map: off again, hidden on both maps, the game's own zoom")
 
 -- Zone map size: the slider scales the whole zone map; the drag handle does too.
-HeartsAndRupeesDB.zoneMapSize = 1.5
+WayfarerUIDB.zoneMapSize = 1.5
 harness.addon.ApplyZoneMapSize()
 check(math.abs(zoneMap.scale - 1.5) < 1e-9, "zone map size: the slider scales the map")
 
@@ -556,25 +556,25 @@ for _, frame in ipairs(harness.frames) do
 end
 -- The map's left edge at 100 px, 400 px wide: grabbing its right edge keeps the size.
 zoneMap.left, zoneMap.width, zoneMap.effectiveScale = 100, 400, 1
-HeartsAndRupeesDB.zoneMapSize = 1
+WayfarerUIDB.zoneMapSize = 1
 harness.cursorX = 500
 sizeHandle.scripts.OnMouseDown()
 sizeHandle.scripts.OnUpdate()
-check(math.abs(HeartsAndRupeesDB.zoneMapSize - 1) < 1e-9, "zone map size: grabbing the handle keeps the size")
+check(math.abs(WayfarerUIDB.zoneMapSize - 1) < 1e-9, "zone map size: grabbing the handle keeps the size")
 -- Dragging the right edge out to 700 px makes the map 1.5x the 400 px width.
 harness.cursorX = 700
 sizeHandle.scripts.OnUpdate()
-check(math.abs(HeartsAndRupeesDB.zoneMapSize - 1.5) < 1e-9 and math.abs(zoneMap.scale - 1.5) < 1e-9,
+check(math.abs(WayfarerUIDB.zoneMapSize - 1.5) < 1e-9 and math.abs(zoneMap.scale - 1.5) < 1e-9,
     "zone map size: dragging the handle out grows the map")
 -- Past the range it clamps (200% at most).
 harness.cursorX = 1300
 sizeHandle.scripts.OnUpdate()
-check(math.abs(HeartsAndRupeesDB.zoneMapSize - 2) < 1e-9, "zone map size: clamped to 200%")
+check(math.abs(WayfarerUIDB.zoneMapSize - 2) < 1e-9, "zone map size: clamped to 200%")
 -- Letting go stops it: later cursor moves do nothing.
 sizeHandle.scripts.OnMouseUp()
 harness.cursorX = 300
 sizeHandle.scripts.OnUpdate()
-check(math.abs(HeartsAndRupeesDB.zoneMapSize - 2) < 1e-9, "zone map size: letting go stops resizing")
+check(math.abs(WayfarerUIDB.zoneMapSize - 2) < 1e-9, "zone map size: letting go stops resizing")
 
 if failures > 0 then
     print(failures .. " test(s) failed")
