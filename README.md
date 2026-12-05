@@ -17,13 +17,21 @@ layout keeps its own positions.
 - Your power shows as a row of rupees, each an equal share of it, or as one
   long rupee bar. Mana is blue, energy gold; rage and the others take their
   power color. In a druid form your mana rupees stay, the form's power beside them.
+- Rupee nameplates (off by default): the game's nameplates show health as one
+  long rupee, or a row of 5 rupees (each 20% of health). Red for enemies, gold
+  for neutral, green for friendly NPCs, class color for friendly players. Dead
+  units grey, tapped ones light grey. Nameplates that are not your target or
+  focus are darker, like the game's.
 - Settings (Options > AddOns > Interface > Wayfarer UI, or `/wfui`):
   - Game player frame: shows the game's player frame instead of the hearts
   - Hearts: how many hearts your full health makes (3 to 20)
   - Rupee bar: one long rupee instead of a row of rupees
   - Rupees: how many rupees your full power makes (2 to 5)
   - Upright rupees: stands the rupees up (off: they lie on their side)
-  - Gold shade: warm gold, amber or pale gold, for the energy rupees and the gold coin
+  - Gold shade: warm gold, amber or pale gold, for the energy rupees, the neutral nameplates and the gold coin
+  - Rupee nameplates: the game's nameplates show health as rupees
+  - Nameplate row: 5 rupees on each nameplate (off: one long rupee)
+  - Battleground class colors: enemy players in battlegrounds in their class color (off: red)
   - Scale: the size of the hearts
   - Text size: the size of the gold and bags counter
   - Interact prompt: with the controller, next to what you can interact with, the button to press and what it does (X Talk, X Loot)
@@ -58,3 +66,7 @@ image files show only after a full game restart, not a `/reload`.
 - The game's player frame is hidden by moving it under a hidden frame. In a
   fight that waits for the fight's end.
 - A cast bar locked to the player frame (Edit Mode) hides with it.
+- Friendly nameplates in dungeons and raids are forbidden to addons: they keep
+  the game's own health bar there.
+- Rupee nameplates draw over the game's heal prediction and absorb marks on the
+  health bar.

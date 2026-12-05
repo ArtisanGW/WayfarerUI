@@ -50,6 +50,7 @@ local function clipAt(parent, bar, edge)
     clip:SetPoint("BOTTOMRIGHT", edge, "BOTTOMRIGHT")
     return clip
 end
+addon.ClipAt = clipAt
 
 -- An unseen StatusBar and a row cut at the right edge of its fill: the row
 -- shows as much as the bar's value. Values are secret, so the glide is made

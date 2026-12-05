@@ -466,6 +466,103 @@ WayfarerUIDB.walkMap, WayfarerUIDB.zoneMapSize = true, 1.5
 harness.addon.Settings()
 check(WayfarerUIDB.walkMap == nil and WayfarerUIDB.zoneMapSize == nil, "walk map: its old settings are gone")
 
+-- Rupee nameplates: off by default, the game's nameplates untouched.
+check(WayfarerUIDB.nameplates == false and WayfarerUIDB.nameplateRupees == false
+    and WayfarerUIDB.battlegroundClassColors == false, "nameplates: off by default")
+harness.units.nameplate1 = { reaction = 2 }
+local _, enemyBar = harness.gameNamePlate("nameplate1")
+harness.fire("NAME_PLATE_UNIT_ADDED", "nameplate1")
+check(harness.nameplateArt(enemyBar) == nil and enemyBar.statusBarTexture.alpha == 1,
+    "nameplates: off, the game's bar as it is")
+
+-- On: the game's bar art goes see-through; our full art is cut at its fill's right edge.
+harness.setOption("nameplates", true)
+local artFrame, fullRow, nameplateClip = harness.nameplateArt(enemyBar)
+check(artFrame and artFrame.shown and fullRow, "nameplates: on, the rupee art on the game's bar")
+check(enemyBar.statusBarTexture.alpha == 0 and enemyBar.bgTexture.alpha == 0 and enemyBar.deselectedOverlay.alpha == 0,
+    "nameplates: the game's bar art is see-through")
+local nameplateClipPoint = nameplateClip.points[2]
+check(nameplateClipPoint[2] == enemyBar.statusBarTexture and nameplateClipPoint[3] == "BOTTOMRIGHT",
+    "nameplates: the full art is cut at the game's fill")
+local function fullBarPart(bar) return harness.texturesNamed(select(2, harness.nameplateArt(bar)), "rupee-bar-full")[1] end
+local function colored(texture, color, shade)
+    local vertex = texture.vertexColor
+    local function near(a, b) return math.abs(a - b) < 0.001 end
+    return near(vertex[1], color.r * shade) and near(vertex[2], color.g * shade) and near(vertex[3], color.b * shade)
+end
+local enemyPart = fullBarPart(enemyBar)
+check(enemyPart and enemyPart.shown and enemyPart.height == 10 and enemyPart.width == 7.5,
+    "nameplates: one long rupee, its ends 3/4 as wide as the bar is high")
+check(enemyPart.desaturated and colored(enemyPart, FACTION_BAR_COLORS[2], 0.6),
+    "nameplates: an enemy is red, darker when not the target")
+enemyBar.isTarget = true
+enemyBar:UpdateSelectionBorder()
+check(colored(enemyPart, FACTION_BAR_COLORS[2], 1), "nameplates: the target at full brightness")
+
+-- Neutral: the energy gold art, in the gold shade.
+harness.units.nameplate2 = { reaction = 4 }
+local _, neutralBar = harness.gameNamePlate("nameplate2")
+harness.fire("NAME_PLATE_UNIT_ADDED", "nameplate2")
+local neutralPart = harness.texturesNamed(select(2, harness.nameplateArt(neutralBar)), "rupee-bar-full-energy")[1]
+check(neutralPart and not neutralPart.desaturated, "nameplates: neutral in the energy gold art")
+harness.setOption("goldShade", 2)
+check(neutralPart.texture:find("rupee-bar-full-energy-amber.png", 1, true), "nameplates: neutral follows the gold shade")
+harness.setOption("goldShade", 1)
+
+-- Friendly: NPCs green, players in their class color; enemy players red, but class colored in
+-- battlegrounds with the option on.
+harness.units.nameplate3 = { reaction = 5, friend = true }
+harness.units.nameplate4 = { reaction = 5, friend = true, player = true, class = "MAGE" }
+harness.units.nameplate5 = { reaction = 1, player = true, class = "WARRIOR" }
+local _, friendBar = harness.gameNamePlate("nameplate3")
+local _, friendPlayerBar = harness.gameNamePlate("nameplate4")
+local _, enemyPlayerBar = harness.gameNamePlate("nameplate5")
+for index = 3, 5 do harness.fire("NAME_PLATE_UNIT_ADDED", "nameplate" .. index) end
+check(colored(fullBarPart(friendBar), FACTION_BAR_COLORS[5], 0.6), "nameplates: a friendly NPC is green")
+check(colored(fullBarPart(friendPlayerBar), RAID_CLASS_COLORS.MAGE, 0.6), "nameplates: a friendly player in class color")
+check(colored(fullBarPart(enemyPlayerBar), FACTION_BAR_COLORS[2], 0.6), "nameplates: an enemy player is red")
+harness.instanceType = "pvp"
+harness.setOption("battlegroundClassColors", true)
+check(colored(fullBarPart(enemyPlayerBar), RAID_CLASS_COLORS.WARRIOR, 0.6),
+    "nameplates: battleground class colors, an enemy player in class color")
+harness.instanceType = "none"
+harness.addon.RefreshNameplates()
+check(colored(fullBarPart(enemyPlayerBar), FACTION_BAR_COLORS[2], 0.6), "nameplates: out of battlegrounds, red again")
+harness.setOption("battlegroundClassColors", false)
+
+-- The game's color update (a new faction, death, tapping) recolors ours; a secret reaction counts as hostile.
+harness.units.nameplate3.reaction = harness.secret(5)
+CompactUnitFrame_UpdateHealthColor(friendBar.parent.parent)
+check(colored(fullBarPart(friendBar), FACTION_BAR_COLORS[2], 0.6), "nameplates: a secret reaction shows red")
+harness.units.nameplate3.dead = true
+CompactUnitFrame_UpdateHealthColor(friendBar.parent.parent)
+check(colored(fullBarPart(friendBar), { r = 0.5, g = 0.5, b = 0.5 }, 0.6), "nameplates: a dead unit is grey")
+
+-- Nameplate row: 5 rupees on their side, each a fifth of the bar.
+harness.setOption("nameplateRupees", true)
+local _, enemyFullRow = harness.nameplateArt(enemyBar)
+local nameplateRupee = harness.texturesNamed(enemyFullRow, "rupee-full")[5]
+check(harness.shownTextures(enemyFullRow, "rupee-full") == 5 and not fullBarPart(enemyBar).shown,
+    "nameplate row: 5 rupees, no long rupee")
+check(nameplateRupee.width == 20 and nameplateRupee.height == 10 and nameplateRupee.points[1][2] == 89,
+    "nameplate row: each rupee 20 wide, 22 apart")
+enemyBar.width = 220
+enemyBar.hooks.OnSizeChanged()
+check(nameplateRupee.width == 42, "nameplate row: a resized nameplate lays the rupees out again")
+harness.setOption("nameplateRupees", false)
+
+-- Forbidden nameplates (friendly ones in dungeons) are left to the game.
+harness.units.nameplate6 = { reaction = 5, friend = true }
+local _, forbiddenBar = harness.gameNamePlate("nameplate6", true)
+harness.fire("NAME_PLATE_UNIT_ADDED", "nameplate6")
+check(harness.nameplateArt(forbiddenBar) == nil, "nameplates: a forbidden nameplate is left alone")
+
+-- Off: our art hides, the game's art comes back as it was.
+harness.setOption("nameplates", false)
+check(not harness.nameplateArt(enemyBar).shown and enemyBar.statusBarTexture.alpha == 1
+    and enemyBar.bgTexture.alpha == 0.8 and enemyBar.deselectedOverlay.alpha == 1,
+    "nameplates: off again, the game's bar art back")
+
 if failures > 0 then
     print(failures .. " test(s) failed")
     os.exit(1)
