@@ -16,6 +16,9 @@ issecretvalue = function(value) return getmetatable(value) == secretMeta end
 local function newRegion()
     local region = { alpha = 1, shown = true, points = {} }
     function region:SetShown(shown) self.shown = shown end
+    function region:IsShown() return self.shown end
+    function region:SetBlendMode(mode) self.blendMode = mode end
+    function region:SetAllPoints(relative) self.allPoints = relative end
     function region:SetTexture(file) self.texture = file end
     function region:GetTexture() return rawget(self, "texture") end
     function region:GetStringWidth() return #(rawget(self, "text") or "") * 7 end
@@ -52,6 +55,8 @@ local function newFrame(frameType, parent)
     function frame:UnregisterEvent(event) self.events[event] = nil end
     function frame:UnregisterAllEvents() self.events = {} end
     frame.scripts, frame.keyboard = {}, false
+    frame.hooks = {}
+    function frame:HookScript(scriptName, handler) self.hooks[scriptName] = handler end
     function frame:SetScript(scriptName, handler)
         self.scripts[scriptName] = handler
         if scriptName == "OnEvent" then self.onEvent = handler end
@@ -111,6 +116,7 @@ UIParent.width, UIParent.height = 1920, 1200
 harness.shift = false
 IsShiftKeyDown = function() return harness.shift end
 hooksecurefunc = function(object, name, hook)
+    if type(object) == "string" then object, name, hook = _G, object, name end
     local original = object[name]
     object[name] = function(...)
         local results = { original(...) }
@@ -154,7 +160,27 @@ UnitPowerMax = function(_, powerTypeAsked)
     return harness.maxPower
 end
 harness.class = "PRIEST"
-UnitClass = function() return harness.class, harness.class end
+-- Nameplate units: harness.units[unit] = { reaction, player, friend, class, dead, tapped }.
+harness.units = {}
+UnitClass = function(unit)
+    local known = harness.units[unit]
+    if known then return known.class, known.class end
+    return harness.class, harness.class
+end
+UnitReaction = function(unit) return harness.units[unit] and harness.units[unit].reaction end
+UnitIsPlayer = function(unit) return harness.units[unit] ~= nil and harness.units[unit].player == true end
+UnitIsFriend = function(_, unit) return harness.units[unit] ~= nil and harness.units[unit].friend == true end
+UnitIsTapDenied = function(unit) return harness.units[unit] ~= nil and harness.units[unit].tapped == true end
+UnitPlayerControlled = function(unit) return UnitIsPlayer(unit) end
+harness.instanceType = "none"
+IsInInstance = function() return harness.instanceType ~= "none", harness.instanceType end
+FACTION_BAR_COLORS = {
+    { r = 0.8, g = 0.3, b = 0.22 }, { r = 0.8, g = 0.3, b = 0.22 }, { r = 0.75, g = 0.27, b = 0 },
+    { r = 0.9, g = 0.7, b = 0 }, { r = 0, g = 0.6, b = 0.1 },
+}
+RAID_CLASS_COLORS = { MAGE = { r = 0.25, g = 0.78, b = 0.92 }, WARRIOR = { r = 0.78, g = 0.61, b = 0.43 } }
+CompactUnitFrame_UpdateHealthColor = function() end
+CompactUnitFrame_UpdateHealPrediction = function() end
 
 harness.money, harness.freeSlots = 0, 0
 GetMoney = function() return harness.money end
@@ -178,7 +204,10 @@ GamepadMainActionBarFrame = newFrame("Frame", UIParent)
 -- interact.object: a game object (no unit); interact.dead, interact.loot.
 UnitExists = function(unit) return unit == "softinteract" and harness.interact ~= nil and not harness.interact.object end
 UnitIsGameObject = function() return harness.interact ~= nil and harness.interact.object == true end
-UnitIsDead = function() return harness.interact ~= nil and harness.interact.dead == true end
+UnitIsDead = function(unit)
+    if harness.units[unit] then return harness.units[unit].dead == true end
+    return harness.interact ~= nil and harness.interact.dead == true
+end
 UnitHasLootInteraction = function() return harness.interact ~= nil and harness.interact.loot == true end
 UnitIsInInteractRange = function() return harness.interact ~= nil and harness.interact.inRange end
 SetUnitCursorTexture = function(texture)
@@ -186,12 +215,72 @@ SetUnitCursorTexture = function(texture)
     texture:SetTexture("Cursor Crosshair_" .. harness.interact.cursor .. "_64")
     return true
 end
-C_NamePlate = { GetNamePlateForUnit = function() return harness.interact and harness.interact.namePlate end }
+-- The game's nameplates by unit (harness.gameNamePlate); the soft interact one from harness.interact.
+harness.namePlates = {}
+C_NamePlate = {
+    GetNamePlateForUnit = function(unit)
+        if harness.namePlates[unit] then return harness.namePlates[unit] end
+        return harness.interact and harness.interact.namePlate
+    end,
+    GetNamePlates = function()
+        local list = {}
+        for _, namePlate in pairs(harness.namePlates) do list[#list + 1] = namePlate end
+        return list
+    end,
+}
 function harness.namePlate()
     local namePlate = newFrame("Frame", UIParent)
     namePlate.UnitFrame = newFrame("Frame", namePlate)
     namePlate.UnitFrame.SoftTargetFrame = newFrame("Frame", namePlate.UnitFrame)
     return namePlate
+end
+
+-- A game nameplate for unit, with its health bar (110x10), as the game's NamePlateUnitFrameTemplate.
+function harness.gameNamePlate(unit, forbidden)
+    local namePlate = harness.namePlate()
+    function namePlate:IsForbidden() return forbidden == true end
+    local unitFrame = namePlate.UnitFrame
+    unitFrame.unit = unit
+    unitFrame.HealthBarsContainer = newFrame("Frame", unitFrame)
+    local healthBar = newFrame("StatusBar", unitFrame.HealthBarsContainer)
+    unitFrame.HealthBarsContainer.healthBar = healthBar
+    healthBar.width, healthBar.height = 110, 10
+    -- Its art; the heal and absorb pieces and the glows start hidden, as the game's.
+    for _, key in ipairs({ "bgTexture", "deselectedOverlay", "myHealPrediction", "otherHealPrediction", "totalAbsorb",
+        "totalAbsorbOverlay", "myHealAbsorb", "myHealAbsorbLeftShadow", "myHealAbsorbRightShadow",
+        "overAbsorbGlow", "overHealAbsorbGlow" }) do
+        healthBar[key] = newRegion()
+    end
+    for _, key in ipairs({ "myHealPrediction", "otherHealPrediction", "totalAbsorb", "totalAbsorbOverlay", "myHealAbsorb",
+        "overAbsorbGlow", "overHealAbsorbGlow" }) do
+        healthBar[key].shown = false
+    end
+    healthBar.overAbsorbGlow.texture = "Interface\\RaidFrame\\Shield-Overshield"
+    healthBar.bgTexture.alpha = 0.8
+    healthBar.isTarget, healthBar.isFocus = false, false
+    function healthBar:ShouldUseSelectedBorder() return true end
+    function healthBar:IsTarget() return self.isTarget end
+    function healthBar:IsFocus() return self.isFocus end
+    function healthBar:UpdateSelectionBorder() end
+    harness.namePlates[unit] = namePlate
+    return namePlate, healthBar
+end
+
+-- Our art on a game health bar: its frame, and the full row cut at the fill.
+function harness.nameplateArt(healthBar)
+    local artFrame, fullRow
+    for _, frame in ipairs(harness.frames) do
+        if frame.parent == healthBar then artFrame = frame end
+    end
+    if not artFrame then return nil end
+    for _, clip in ipairs(harness.frames) do
+        if clip.parent == artFrame and rawget(clip, "clipsChildren") then
+            for _, frame in ipairs(harness.frames) do
+                if frame.parent == clip then fullRow = frame end
+            end
+            return artFrame, fullRow, clip
+        end
+    end
 end
 
 -- Edit Mode: the active layout, and the Enter/Exit callbacks.
@@ -304,6 +393,7 @@ function harness.setOption(key, value)
     harness.addon.Refresh()
     harness.addon.LayoutHearts()
     harness.addon.ShowPurse()
+    harness.addon.RefreshNameplates()
 end
 
 return harness

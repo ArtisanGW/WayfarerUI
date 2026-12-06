@@ -2,3 +2,6 @@
 Code/Media/WalkMap/*.tga
 # Feature worktrees live inside the repo: .worktrees/<branch>.
 .worktrees/
+
+# wowlua test output (tests/run_wowlua.sh).
+dist/

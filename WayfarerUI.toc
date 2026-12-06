@@ -1,6 +1,6 @@
 ## Interface: 16001
 ## Title: Wayfarer UI
-## Notes: A row of hearts for your health with rupees for your power under it, in place of the player frame, and a gold and free bag slots counter. Commands: /wfui.
+## Notes: A row of hearts for your health with rupees for your power under it, in place of the player frame, rupees on the nameplates, and a gold and free bag slots counter. Commands: /wfui.
 ## Author: Artisan
 ## Version: @project-version@
 ## SavedVariables: WayfarerUIDB
@@ -14,6 +14,7 @@ Code/TextSize.lua
 Code/Placement.lua
 Code/Hearts.lua
 Code/Rupees.lua
+Code/Nameplates.lua
 Code/Purse.lua
 Code/InteractPrompt.lua
 Code/Settings.lua

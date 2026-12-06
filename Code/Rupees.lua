@@ -35,14 +35,14 @@ local function isSecret(value)
     return issecretvalue ~= nil and issecretvalue(value)
 end
 
--- A row's art: its own files for a power in POWER_ART; else the blue art,
+-- A row's (or look's) art: its own files for a power in POWER_ART; else the blue art,
 -- turned grey and tinted with the power's color (nil: blue as drawn). Full and
 -- empty art alike, so both move from the blue the same way.
-local function paint(texture, row)
-    texture:SetTexture(MEDIA .. texture.artName .. row.art .. ".png")
-    texture:SetDesaturated(row.color ~= nil)
-    if row.color then
-        texture:SetVertexColor(row.color.r, row.color.g, row.color.b)
+local function paint(texture, look)
+    texture:SetTexture(MEDIA .. texture.artName .. look.art .. ".png")
+    texture:SetDesaturated(look.color ~= nil)
+    if look.color then
+        texture:SetVertexColor(look.color.r, look.color.g, look.color.b)
     else
         texture:SetVertexColor(1, 1, 1)
     end
@@ -114,29 +114,37 @@ local function placeRupee(texture, index, width, height, upright)
     end
 end
 
--- Left end, middle, right end.
-local function createBarParts(row, list, parent, file, layer)
+-- Left end, middle, right end; placed by layoutBarParts. look: a row, or anything with art and color.
+local function createBarParts(look, list, parent, file, layer)
     for index = 1, 3 do
         local texture = parent:CreateTexture(nil, layer)
         texture.artName = file
-        paint(texture, row)
-        texture:SetHeight(BAR_HEIGHT)
+        paint(texture, look)
         list[index] = texture
     end
-    list[1]:SetWidth(BAR_END_WIDTH)
     list[1]:SetPoint("TOPLEFT")
     list[1]:SetTexCoord(0, BAR_END_SHARE, 0, 1)
-    list[2]:SetPoint("TOPLEFT", BAR_END_WIDTH, 0)
     list[2]:SetTexCoord(BAR_END_SHARE, 1 - BAR_END_SHARE, 0, 1)
-    list[3]:SetWidth(BAR_END_WIDTH)
     list[3]:SetTexCoord(1 - BAR_END_SHARE, 1, 0, 1)
 end
 
-local function layoutBarParts(list, width)
-    list[2]:SetWidth(width - 2 * BAR_END_WIDTH)
+-- The ends keep their shape (3/4 as wide as the bar is high), the middle stretches.
+local function layoutBarParts(list, width, height)
+    local endWidth = height * BAR_END_WIDTH / BAR_HEIGHT
+    for _, texture in ipairs(list) do texture:SetHeight(height) end
+    list[1]:SetWidth(endWidth)
+    list[2]:SetWidth(width - 2 * endWidth)
+    list[2]:ClearAllPoints()
+    list[2]:SetPoint("TOPLEFT", endWidth, 0)
+    list[3]:SetWidth(endWidth)
     list[3]:ClearAllPoints()
-    list[3]:SetPoint("TOPLEFT", width - BAR_END_WIDTH, 0)
+    list[3]:SetPoint("TOPLEFT", width - endWidth, 0)
 end
+
+-- The rupee art, also drawn on the nameplates (Nameplates.lua).
+addon.POWER_ART = POWER_ART
+addon.PaintRupee, addon.PlaceRupee = paint, placeRupee
+addon.CreateRupeeBarParts, addon.LayoutRupeeBarParts = createBarParts, layoutBarParts
 
 local function showAll(list, shown)
     for _, texture in ipairs(list) do texture:SetShown(shown) end
@@ -167,8 +175,8 @@ local function layoutRow(row, settings, barWidth)
         showAll(row.fullRupees, false)
         row.powerBar:SetSize(barWidth, BAR_HEIGHT)
         row.fullRow:SetSize(barWidth, BAR_HEIGHT)
-        layoutBarParts(row.emptyBarParts, barWidth)
-        layoutBarParts(row.fullBarParts, barWidth)
+        layoutBarParts(row.emptyBarParts, barWidth, BAR_HEIGHT)
+        layoutBarParts(row.fullBarParts, barWidth, BAR_HEIGHT)
         return barWidth, BAR_HEIGHT
     end
 

@@ -6,6 +6,7 @@
 --   Code/Placement.lua  moving the hearts and the purse in Edit Mode
 --   Code/Hearts.lua     the hearts
 --   Code/Rupees.lua     the rupees (or the rupee bar) for power
+--   Code/Nameplates.lua rupees for the health on the game's nameplates
 --   Code/Purse.lua      the gold and free bag slots counter
 --   Code/InteractPrompt.lua  the button and word next to what you can interact with
 --   Code/Settings.lua   the settings page (Options > AddOns), /wfui
@@ -15,6 +16,7 @@ local DEFAULTS = {
     gamePlayerFrame = false, hearts = 10, rupeeBar = false, rupees = 5, uprightRupees = false,
     scale = 1, textSize = 12, coinIconsFirst = false, bagIconLast = false, goldShade = 1,
     interactPrompt = false, cordColor = 1, ruffledBag = false,
+    nameplates = false, nameplateRupees = false, battlegroundClassColors = false,
 }
 addon.DEFAULTS = DEFAULTS
 addon.MOST_RUPEES = 5

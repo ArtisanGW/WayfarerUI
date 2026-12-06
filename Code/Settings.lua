@@ -43,7 +43,16 @@ function addon.RegisterSettings()
         function()
             addon.UpdatePowerColor()
             addon.ShowPurse()
+            addon.RefreshNameplates()
         end)
+
+    addCheckbox(category, "nameplates", "Rupee nameplates",
+        "Nameplates show health as rupees: red enemy, gold neutral, green friendly, class color for friendly players.",
+        addon.RefreshNameplates)
+    addCheckbox(category, "nameplateRupees", "Nameplate row",
+        "Nameplates show 5 rupees, each 20% of health. Off: one long rupee.", addon.RefreshNameplates)
+    addCheckbox(category, "battlegroundClassColors", "Battleground class colors",
+        "Enemy players in battlegrounds show their class color. Off: red.", addon.RefreshNameplates)
 
     addSlider(category, "scale", "Scale", "The size of the hearts.", 0.5, 2, 0.1,
         function(value) return string.format("%d%%", value * 100 + 0.5) end)

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://raw.githubusercontent.com/DomenikIrrgang/wowlua/main/schema/wowlua-0.1.json",
+  "package": {
+    "name": "wayfarer-ui",
+    "version": "0.1.0",
+    "authors": [
+      "Artisan"
+    ],
+    "wowlua": "^0.13"
+  },
+  "addon": {
+    "name": "WayfarerUI",
+    "saved-variables": [
+      "WayfarerUIDB"
+    ]
+  },
+  "flavors": {
+    "camelot": {}
+  },
+  "build": {
+    "assets": [
+      "Code/**/*.{tga,blp,png,jpg,jpeg,ogg,mp3,wav,ttf,otf}"
+    ],
+    "load-order": [
+      "Code/SettingsGroup.lua",
+      "Code/WayfarerUI.lua",
+      "Code/TextSize.lua",
+      "Code/Placement.lua",
+      "Code/Hearts.lua",
+      "Code/Rupees.lua",
+      "Code/Nameplates.lua",
+      "Code/Purse.lua",
+      "Code/InteractPrompt.lua",
+      "Code/Settings.lua"
+    ],
+    "src": "."
+  },
+  "test": {
+    "blizzard-ui": true
+  }
+}
