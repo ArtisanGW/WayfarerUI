@@ -461,7 +461,7 @@ harness.interact = nil
 harness.addon.RefreshInteractPrompt()
 check(not prompt.shown, "interact prompt: nothing to interact with, hidden")
 
--- The walk map moved to Wayfarer Map: its old settings leave the saved settings.
+-- The walk map moved to Vagrant Maps: its old settings leave the saved settings.
 WayfarerUIDB.walkMap, WayfarerUIDB.zoneMapSize = true, 1.5
 harness.addon.Settings()
 check(WayfarerUIDB.walkMap == nil and WayfarerUIDB.zoneMapSize == nil, "walk map: its old settings are gone")

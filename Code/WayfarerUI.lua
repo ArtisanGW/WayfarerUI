@@ -49,7 +49,7 @@ function addon.Settings()
     end
     -- Earlier builds went up to 10 rupees.
     settings.rupees = math.min(settings.rupees, addon.MOST_RUPEES)
-    -- The walk map moved to its own addon (Wayfarer Map, its own settings).
+    -- The walk map moved to its own addon (Vagrant Maps, its own settings).
     for _, key in ipairs({ "walkMap", "walkMapOnMinimap", "walkMapGrainStep", "zoneMapZoomOut", "zoneMapSize" }) do
         settings[key] = nil
     end
