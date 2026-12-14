@@ -1,18 +1,12 @@
--- The interact prompt: next to what you can interact with (the game's soft
--- interact target, in range), a dark pill with the button to press and what it
--- does, like "(X) Talk", its right end fading away. Beside the target's body,
--- under its nameplate, the game's own icon on the nameplate hidden (alpha 0,
--- put back once it is not ours to hide); at a fixed spot under the screen
--- center when there is no nameplate to follow (most objects) or it is forbidden. Only while the controller action
--- bars are up: the button is the game's own glyph for its interact slot (the
--- left face button, fixed, not a binding); the word comes from the game's
--- cursor for that target.
+-- "(X) Talk" pill by the soft interact target, hiding its nameplate icon;
+-- a fixed spot without a usable nameplate. Controller bars only: the glyph is
+-- the fixed interact slot (left face button); the word from the game cursor.
 local _, addon = ...
 
 local MEDIA = "Interface\\AddOns\\WayfarerUI\\Code\\Media\\"
 local HEIGHT, ICON_SIZE, PADDING, ICON_TO_TEXT_GAP = 32, 24, 4, 6
--- The pill art (128x32): its round left end (16 texels, 16 px) keeps its shape, the
--- middle stretches, then fades to nothing over FADE_WIDTH.
+-- The pill art (128x32): its round left end (16 texels, 16 px) keeps its
+-- shape, the middle stretches, then fades to nothing over FADE_WIDTH.
 local END_WIDTH, END_SHARE = 16, 16 / 128
 local FADE_WIDTH = 48
 -- From the nameplate's center (over the head) to beside the body's middle.
@@ -22,7 +16,7 @@ local UPDATE_EVERY = 0.1
 local FALLBACK_POSITION = { "CENTER", UIParent, "CENTER", 0, -150 }
 
 -- The game's cursor names, and the word for each. SetUnitCursorTexture gives
--- the texture a name like "Cursor Crosshair_Speak_64": the part before the size.
+-- the texture a name like "Cursor Crosshair_Speak_64": the part before size.
 local CURSOR_WORDS = {
     Speak = "Talk", Innkeeper = "Talk", Quest = "Talk", QuestRepeatable = "Talk", Missions = "Talk",
     QuestTurnIn = "Turn in", QuestInteract = "Use", Interact = "Use", Buy = "Trade", Repair = "Repair",
@@ -37,8 +31,8 @@ local prompt, buttonIcon, word, cursorProbe
 local hiddenGameIcon, hiddenGameIconAlpha
 local sinceUpdate = 0
 
--- With the controller the game gives a living NPC the Pickup cursor (vendors too):
--- NPCs read Talk, lootable ones Loot; objects (and the dead) read their cursor.
+-- With the controller the game gives a living NPC the Pickup cursor (vendors
+-- too): NPCs read Talk, lootable ones Loot; objects and the dead their cursor.
 local function targetWord()
     if UnitHasLootInteraction("softinteract") then return "Loot" end
     if UnitExists("softinteract") and not UnitIsDead("softinteract") then return "Talk" end
@@ -70,7 +64,7 @@ local function hideGameIcon(icon)
     icon:SetAlpha(0)
 end
 
--- Beside the target's body (its nameplate's game icon hidden), or the fixed spot.
+-- Beside the target's body (its nameplate icon hidden), or the fixed spot.
 local function placePrompt()
     local namePlate = C_NamePlate.GetNamePlateForUnit("softinteract")
     prompt:ClearAllPoints()

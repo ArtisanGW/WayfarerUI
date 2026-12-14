@@ -1,9 +1,6 @@
--- The hearts: one row (top left until moved in Edit Mode), empty hearts under full ones. The full
--- row is cut at the right edge of an unseen health StatusBar's fill, so each
--- heart is a share of max health and fills in part (half hearts and less).
--- Under them, the rupees for power (Rupees.lua), cut the same way.
--- Health values can be secret on this client: they go straight to the
--- StatusBar, never compared or computed.
+-- Full hearts over empty ones, cut at the edge of an unseen health StatusBar's
+-- fill, so hearts fill in part. Health can be secret on this client: it goes
+-- straight to the StatusBar, never compared or computed.
 local _, addon = ...
 
 local HEART_SIZE = 32
@@ -11,11 +8,9 @@ local MEDIA = "Interface\\AddOns\\WayfarerUI\\Code\\Media\\"
 local heartsFrame, healthBar, fullRow
 local emptyHearts, fullHearts = {}, {}
 
--- Health and power regenerate in ticks, about every 2 s on this client: a
--- gain fills in steadily until the next tick lands. Each glide lasts as long
--- as the ticks' pace, measured from the gaps between changes (each gap from 1
--- to 3 s, averaged with the pace so far), so the fill neither stops nor jumps
--- when a tick comes a little early or late.
+-- Regen ticks come about every 2 s on this client: each glide lasts the ticks'
+-- pace (gaps of 1 to 3 s, averaged), so the fill neither stops nor jumps when
+-- a tick comes a little early or late.
 local GLIDE_SECONDS = 2
 local SHORTEST_TICK, LONGEST_TICK = 1, 3
 
@@ -52,14 +47,9 @@ local function clipAt(parent, bar, edge)
 end
 addon.ClipAt = clipAt
 
--- An unseen StatusBar and a row cut at the right edge of its fill: the row
--- shows as much as the bar's value. Values are secret, so the glide is made
--- with anchors, not sums: a second unseen bar keeps the value from before the
--- change, a span reaches from its fill's edge to the new fill's edge, and a bar
--- in the span, at the share of the glide gone by, marks the glide's edge. The
--- row is cut at the nearer of the new edge and the glide's edge (two clips):
--- a gain glides; a loss leaves the span with no width (the game keeps it at
--- the old edge, measured in game), so the new edge cuts and it shows at once.
+-- Secret values: the glide uses anchors, not sums. A span from the old fill's
+-- edge to the new holds a bar marking the glide's edge; two clips cut at the
+-- nearer edge. A loss leaves the span zero-wide (measured): it shows at once.
 function addon.CreateCutRow(parent, height)
     local bar = unseenBar(parent)
     bar:SetHeight(height)
@@ -131,7 +121,7 @@ end
 
 local function createHearts()
     heartsFrame = CreateFrame("Frame", "WayfarerUIHearts", UIParent)
-    -- above MEDIUM windows (bags, other addons' panels): your health stays in front
+    -- above MEDIUM windows (bags, other addons' panels): health stays in front
     heartsFrame:SetFrameStrata("HIGH")
 
     healthBar, fullRow = addon.CreateCutRow(heartsFrame, HEART_SIZE)
@@ -139,7 +129,7 @@ local function createHearts()
 
     addon.CreateRupees(heartsFrame, healthBar)
 
-    -- A new maximum or power type shows at once; health and power changes glide.
+    -- A new maximum or power type shows at once; health and power glide.
     heartsFrame:SetScript("OnEvent", function(_, event, _, powerToken)
         if event == "UNIT_HEALTH" then
             updateHealth(true)

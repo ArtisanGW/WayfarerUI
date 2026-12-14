@@ -1,12 +1,6 @@
--- Moving the hearts and the purse in Edit Mode: while Edit Mode is open each
--- gets a blue box to drag, like the game's own frames. Positions are saved per
--- Edit Mode layout, so each layout keeps its own.
--- Like the game's frames: a click selects a box (yellow); the arrow keys move
--- it 1 px, 10 with Shift. When the game's Snap option is on (always, on a
--- client without it), a dropped frame snaps to the screen, to the game's Edit
--- Mode frames, to our other frame and to the shown grid. Dropped edge to edge
--- against our other frame, it sticks to it: they move together until it is
--- dragged away.
+-- Edit Mode boxes for the hearts and purse, as the game's: saved per layout,
+-- arrows 1 px (10 with Shift), snapping (always on a client without Snap).
+-- Dropped edge to edge on our other frame, it sticks until dragged away.
 local _, addon = ...
 
 -- The game's magnetism range when it has one.
@@ -41,10 +35,9 @@ local function savedPositions()
     return settings.positions[layoutName]
 end
 
--- A saved position: { point, relativePoint, x, y } on UIParent, or with a fifth
--- field, the key of the frame of ours it sticks to (relative to that frame).
--- Stuck to a frame not made yet (the hearts while the game's player frame
--- shows): the default spot until it is.
+-- { point, relativePoint, x, y } on UIParent; a fifth field: the key of our
+-- frame it sticks to. Stuck to a frame not made yet (hearts while the game's
+-- player frame shows): the default spot until it is.
 local function place(movable)
     local position = savedPositions()[movable.key] or movable.defaultPosition
     local leader = position[5] and movablesByKey[position[5]]
@@ -78,7 +71,7 @@ local function rectangleOf(frame)
     }
 end
 
--- The closest of the candidate moves within snapRange: { delta, target, touching }.
+-- The closest candidate move within snapRange: { delta, target, touching }.
 local function closest(best, delta, target, touching)
     if math.abs(delta) <= snapRange and (not best or math.abs(delta) < math.abs(best.delta)) then
         return { delta = delta, target = target, touching = touching }
@@ -148,7 +141,7 @@ local function snapEnabled()
     return true
 end
 
--- The game's grid lines, when it shows its grid: from the screen center, every gridSpacing.
+-- The game's grid lines when shown: from the screen center, every gridSpacing.
 local function gridLines()
     local grid = EditModeManagerFrame and EditModeManagerFrame.Grid
     local spacing = grid and grid:IsShown() and grid.gridSpacing
@@ -254,7 +247,7 @@ local function select(movable)
 end
 
 -- frame: one of our frames; key: its name in the saved positions; label: the
--- name shown on its box; defaultPosition: { point, relativePoint, x, y } on UIParent.
+-- name on its box; defaultPosition: { point, relativePoint, x, y } on UIParent.
 function addon.MakeMovable(frame, key, label, defaultPosition)
     local movable = { frame = frame, key = key, defaultPosition = defaultPosition }
     frame:SetMovable(true)
@@ -278,7 +271,7 @@ function addon.MakeMovable(frame, key, label, defaultPosition)
     end)
     box:SetScript("OnDragStop", function()
         frame:StopMovingOrSizing()
-        -- The game's layout cache would place it too: our saved position decides.
+        -- The game's layout cache would place it too: our saved spot decides.
         frame:SetUserPlaced(false)
         settle(movable)
     end)
@@ -312,7 +305,7 @@ if EventRegistry then
     EventRegistry:RegisterCallback("EditMode.Enter", function() showBoxes(true) end, addon)
     EventRegistry:RegisterCallback("EditMode.Exit", function() showBoxes(false) end, addon)
 end
--- Selecting one of the game's frames unselects ours (a post-hook: the game's function runs untouched).
+-- Selecting a game frame unselects ours (a post-hook: game code runs as is).
 if EditModeManagerFrame and EditModeManagerFrame.SelectSystem then
     hooksecurefunc(EditModeManagerFrame, "SelectSystem", function() select(nil) end)
 end

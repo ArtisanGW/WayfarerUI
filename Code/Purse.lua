@@ -1,9 +1,6 @@
--- The counter (bottom left until moved in Edit Mode): your money in its two largest coins (gold
--- and silver; under 1 gold, silver and copper; under 1 silver, copper), and free bag slots. Each
--- number reads before its coin and after the bag icon; two settings swap those sides. Numbers are
--- 14 with an outline, to read over any ground. Its size follows the text size setting. The bag
--- cord is its own white texture over the bag, tinted to the Cord color setting. The bag has a
--- rounded top, or a ruffled one (Ruffled bag setting).
+-- Money in its two largest coins and free bag slots. Numbers are 14 with an
+-- outline, to read over any ground. The bag cord is a white texture over the
+-- bag, tinted to the Cord color setting.
 local _, addon = ...
 
 local MEDIA = "Interface\\AddOns\\WayfarerUI\\Code\\Media\\"

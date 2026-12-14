@@ -1,15 +1,6 @@
--- Wayfarer UI: a row of hearts for health with rupees for power under it, in place
--- of the game's player frame, and a gold and free bag slots counter.
--- Files, in load order:
---   Code/WayfarerUI.lua   saved settings, events, hiding the game's player frame
---   Code/TextSize.lua   the text size slider (DevTools/luaSnippets/TextSize.lua)
---   Code/Placement.lua  moving the hearts and the purse in Edit Mode
---   Code/Hearts.lua     the hearts
---   Code/Rupees.lua     the rupees (or the rupee bar) for power
---   Code/Nameplates.lua rupees for the health on the game's nameplates
---   Code/Purse.lua      the gold and free bag slots counter
---   Code/InteractPrompt.lua  the button and word next to what you can interact with
---   Code/Settings.lua   the settings page (Options > AddOns), /wfui
+-- Wayfarer UI: hearts for health with rupees for power, in place of the
+-- game's player frame, and a gold and bag slots counter. This file: saved
+-- settings, events, hiding the game's player frame.
 local addonName, addon = ...
 
 local DEFAULTS = {
@@ -20,14 +11,14 @@ local DEFAULTS = {
 }
 addon.DEFAULTS = DEFAULTS
 addon.MOST_RUPEES = 5
--- The gold of the energy rupees and the gold coin (the Gold shade slider): file name endings.
+-- Energy rupee and gold coin shades (Gold shade slider): file name endings.
 addon.GOLD_SHADES = {
     { name = "Warm gold", suffix = "" },
     { name = "Amber", suffix = "-amber" },
     { name = "Pale gold", suffix = "-pale" },
 }
 
--- The bag cord colors (the Cord color slider), from Guild Wars' bars: they tint the white bag-cord.png.
+-- Cord color slider, from Guild Wars' bars: tints the white bag-cord.png.
 addon.CORD_COLORS = {
     { name = "Purple", color = { 0.56, 0.36, 0.72 } }, -- 8e5bb8
     { name = "Red", color = { 0.82, 0.10, 0.10 } }, -- d11919

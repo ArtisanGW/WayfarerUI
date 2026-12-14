@@ -26,7 +26,7 @@ check(hearts.strata == "HIGH", "the hearts draw in front of MEDIUM windows")
 check(WayfarerUIPurse.strata == "LOW", "the purse draws behind MEDIUM windows")
 check(harness.shownTextures(hearts, "heart-empty") == 10, "10 empty hearts")
 check(harness.shownTextures(harness.fullRow(), "heart-full") == 10, "10 full hearts")
--- The game finds a PNG only by its full name: with no extension it looks for .blp/.tga.
+-- The game finds a PNG only by full name: without it, it looks for .blp/.tga.
 local allNamed = true
 for _, frame in ipairs({ hearts, harness.fullRow(), WayfarerUIPurse }) do
     for _, texture in ipairs(frame.textures) do
@@ -52,8 +52,9 @@ harness.power = harness.secret(100)
 harness.fire("UNIT_POWER_FREQUENT", "player", "MANA")
 check(rawequal(powerBar.value, harness.power), "a power change reaches the bar")
 
--- Changes glide in over 2 s (regen ticks every 2 s): an unseen bar keeps the value from before,
--- a bar in the span between the two fills marks the glide's edge, and the full row is cut there too.
+-- Changes glide in over 2 s (regen ticks every 2 s): an unseen bar keeps the
+-- old value, a bar in the span between the fills marks the glide's edge, and
+-- the full row is cut there too.
 local healthBefore, healthGlide = healthBar.before, healthBar.glide
 local oldHealth = harness.health
 harness.health = harness.secret(500)
@@ -81,8 +82,8 @@ harness.fire("UNIT_POWER_FREQUENT", "player", "ENERGY")
 check(powerGlide.value == 0.25 and rawequal(powerBar.before.value, oldPower),
     "a change to a power not shown leaves the glide going")
 powerGlide.scripts.OnUpdate(powerGlide, 2)
--- The glide lasts as long as the ticks' pace: changes 2.4 s apart make it 2.2 s (averaged with 2);
--- a gap out of 1 to 3 s (a hit in a fight, a long wait) leaves it.
+-- The glide lasts the ticks' pace: changes 2.4 s apart make it 2.2 s (averaged
+-- with 2); a gap out of 1 to 3 s (a hit in a fight, a long wait) leaves it.
 harness.now = 100
 harness.health = harness.secret(520)
 harness.fire("UNIT_HEALTH", "player")
@@ -101,7 +102,7 @@ healthGlide.scripts.OnUpdate(healthGlide, 1.1)
 check(math.abs(healthGlide.value - 0.5) < 1e-9, "gaps of 0.2 s and 7.4 s leave the glide's pace")
 healthGlide.scripts.OnUpdate(healthGlide, 2)
 
--- Power: 5 rupees on their side, each 20% of it, cut at the power fill's right edge.
+-- Power: 5 rupees on their side, each 20%, cut at the power fill's right edge.
 local rupeeRow = harness.fullRupeeRow()
 check(harness.shownTextures(powerBar, "rupee-empty") == 5, "5 empty rupees")
 check(rupeeRow and harness.shownTextures(rupeeRow, "rupee-full") == 5, "5 full rupees")
@@ -118,8 +119,8 @@ check(rupeeClipPoint and rupeeClipPoint[2] == powerBar.statusBarTexture and rupe
     "full rupees are cut at the power fill's right edge")
 check(powerBar.color[4] == 0, "the power fill itself is see-through")
 
--- Mana keeps the blue art; energy has its own gold art; other power types tint grey rupees in the
--- game's color; a secret type counts as mana.
+-- Mana keeps the blue art; energy has its own gold art; other types tint grey
+-- rupees in the game's color; a secret type counts as mana.
 local function tinted(texture)
     return texture.desaturated, texture.vertexColor
 end
@@ -165,7 +166,7 @@ harness.setOption("rupees", 10)
 check(WayfarerUIDB.rupees == 5 and harness.shownTextures(rupeeRow, "rupee-full") == 5,
     "10 rupees saved by an earlier build come back as 5")
 
--- A druid in cat form: mana keeps its place, energy lines up with the hearts' end.
+-- A druid in cat form: mana keeps its place, energy ends at the hearts' end.
 harness.class = "DRUID"
 harness.setPowerType(Enum.PowerType.Mana, "MANA")
 harness.setPowerType(Enum.PowerType.Energy, "ENERGY")
@@ -205,7 +206,7 @@ local secondRupee = harness.texturesNamed(rupeeRow, "rupee-full")[2]
 check(#secondRupee.points == 1 and secondRupee.points[1][2] == 19, "upright rupees sit 18 apart")
 harness.setOption("uprightRupees", false)
 
--- Rupee bar: one long rupee as wide as the hearts (less 8), its ends keep their shape.
+-- Rupee bar: one rupee as wide as the hearts (less 8), its ends keep shape.
 harness.setOption("rupeeBar", true)
 check(harness.shownTextures(rupeeRow, "rupee-full") == 0 and harness.shownTextures(powerBar, "rupee-empty") == 0,
     "the rupee bar hides the rupees")
@@ -230,8 +231,8 @@ check(harness.shownTextures(hearts, "heart-empty") == 12, "12 hearts after the s
 harness.setOption("scale", 1.5)
 check(hearts.scale == 1.5, "scale reaches the hearts")
 
--- Purse: money in its two largest coins and free slots, updated on the game's events.
--- Textures in creation order: first coin, second coin, bag; font strings the same.
+-- Purse: money in its two largest coins and free slots, on the game's events.
+-- Textures in creation order: first coin, second coin, bag; font strings too.
 local purse = WayfarerUIPurse
 local function purseShows(firstText, firstCoin, secondText, secondCoin)
     local firstIcon, secondIcon = purse.textures[1], purse.textures[2]
@@ -319,7 +320,7 @@ check(hearts.shown, "the hearts show right away, even in a fight")
 harness.setCombat(false)
 check(PlayerFrame.parent ~= UIParent, "after the fight the player frame is hidden")
 
--- Edit Mode: boxes show while it is open; a drag is saved for the active layout.
+-- Edit Mode: boxes show while it is open; a drag is saved for the layout.
 local box = harness.drag(hearts, "TOPLEFT", "TOPLEFT", 400, -300)
 check(not box.shown, "the move box is hidden outside Edit Mode")
 harness.editMode(true)
@@ -339,7 +340,8 @@ harness.setLayout("Artisan Gamepad")
 check(WayfarerUIPurse.points[1][1] == "BOTTOMLEFT" and WayfarerUIPurse.points[1][4] == 16,
     "a layout with no saved spot puts the purse at the bottom left")
 
--- Snapping, as the game's Edit Mode: our frames (with a key), the game's frames, the grid; 8 px range.
+-- Snapping as the game's Edit Mode: our frames (with a key), the game's
+-- frames, the grid; 8 px range.
 local snapMove = harness.addon.SnapMove
 local function rectangle(left, bottom, right, top) return { left = left, bottom = bottom, right = right, top = top } end
 local dropped = rectangle(100, 100, 200, 150)
@@ -356,7 +358,7 @@ check(moveX == 0 and moveY == 0, "far above: no left edge line-up")
 moveX, moveY = snapMove(rectangle(96, 100, 196, 150), {}, { xs = { 0, 100 }, ys = { 97 } })
 check(moveX == 4 and moveY == -3, "the grid: edges snap to its lines")
 
--- Selecting a box and the arrow keys: 1 px, 10 with Shift; other keys go on to the game.
+-- Selecting a box and the arrow keys: 1 px, 10 with Shift; other keys go on.
 harness.editMode(true)
 local heartsBox, purseBox = box, nil
 for _, candidate in ipairs(harness.frames) do
@@ -380,7 +382,7 @@ check(purseBox.keyboard and not heartsBox.keyboard, "selecting the other box uns
 EditModeManagerFrame:SelectSystem()
 check(not purseBox.keyboard, "selecting a game frame unselects ours")
 
--- Dropped against the hearts, the purse sticks to them; dragged away, it comes loose.
+-- Dropped against the hearts, the purse sticks; dragged away, it comes loose.
 hearts.rect = { 400, 700, 320, 50 }
 WayfarerUIPurse.rect = { 403, 655, 160, 40 }
 harness.drag(WayfarerUIPurse, "TOPLEFT", "TOPLEFT", 0, 0)
@@ -403,7 +405,7 @@ harness.snap = true
 harness.editMode(false)
 check(not heartsBox.keyboard and not purseBox.keyboard, "leaving Edit Mode unselects")
 
--- The interact prompt: off by default; on, next to what the controller can interact with.
+-- The interact prompt: off by default; on, next to the controller's target.
 local prompt = WayfarerUIInteractPrompt
 local promptWord = prompt.fontStrings[1]
 local promptButton
@@ -461,7 +463,7 @@ harness.interact = nil
 harness.addon.RefreshInteractPrompt()
 check(not prompt.shown, "interact prompt: nothing to interact with, hidden")
 
--- The walk map moved to Vagrant Maps: its old settings leave the saved settings.
+-- The walk map moved to Vagrant Maps: its old settings leave saved settings.
 WayfarerUIDB.walkMap, WayfarerUIDB.zoneMapSize = true, 1.5
 harness.addon.Settings()
 check(WayfarerUIDB.walkMap == nil and WayfarerUIDB.zoneMapSize == nil, "walk map: its old settings are gone")
@@ -475,7 +477,7 @@ harness.fire("NAME_PLATE_UNIT_ADDED", "nameplate1")
 check(harness.nameplateArt(enemyBar) == nil and enemyBar.statusBarTexture.alpha == 1,
     "nameplates: off, the game's bar as it is")
 
--- On: the game's bar art goes see-through; our full art is cut at its fill's right edge.
+-- On: the game's bar art goes see-through; our art is cut at its fill's edge.
 harness.setOption("nameplates", true)
 local artFrame, fullRow, nameplateClip = harness.nameplateArt(enemyBar)
 check(artFrame and artFrame.shown and fullRow, "nameplates: on, the rupee art on the game's bar")
@@ -509,8 +511,8 @@ harness.setOption("goldShade", 2)
 check(neutralPart.texture:find("rupee-bar-full-energy-amber.png", 1, true), "nameplates: neutral follows the gold shade")
 harness.setOption("goldShade", 1)
 
--- Friendly: NPCs green, players in their class color; enemy players red, but class colored in
--- battlegrounds with the option on.
+-- Friendly: NPCs green, players in class color; enemy players red, but class
+-- colored in battlegrounds with the option on.
 harness.units.nameplate3 = { reaction = 5, friend = true }
 harness.units.nameplate4 = { reaction = 5, friend = true, player = true, class = "MAGE" }
 harness.units.nameplate5 = { reaction = 1, player = true, class = "WARRIOR" }
@@ -530,7 +532,8 @@ harness.addon.RefreshNameplates()
 check(colored(fullBarPart(enemyPlayerBar), PowerBarColor.RAGE, 0.6), "nameplates: out of battlegrounds, red again")
 harness.setOption("battlegroundClassColors", false)
 
--- The game's color update (a new faction, death, tapping) recolors ours; a secret reaction counts as hostile.
+-- The game's color update (faction, death, tapping) recolors ours; a secret
+-- reaction counts as hostile.
 harness.units.nameplate3.reaction = harness.secret(5)
 CompactUnitFrame_UpdateHealthColor(friendBar.parent.parent)
 check(colored(fullBarPart(friendBar), PowerBarColor.RAGE, 0.6), "nameplates: a secret reaction shows red")
@@ -557,8 +560,8 @@ local _, forbiddenBar = harness.gameNamePlate("nameplate6", true)
 harness.fire("NAME_PLATE_UNIT_ADDED", "nameplate6")
 check(harness.nameplateArt(forbiddenBar) == nil, "nameplates: a forbidden nameplate is left alone")
 
--- Heals, absorb shields and heal absorbs: the game places its pieces (see-through); each cuts a
--- tinted copy of the full art, shown while the game's piece is.
+-- Heals, absorb shields and heal absorbs: the game places its see-through
+-- pieces; each cuts a tinted copy of the full art, shown while the piece is.
 local function pieceClip(gameTexture)
     for _, frame in ipairs(harness.frames) do
         local point = rawget(frame, "clipsChildren") and frame.points[1]

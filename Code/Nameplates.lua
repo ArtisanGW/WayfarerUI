@@ -1,17 +1,6 @@
--- Rupee nameplates (off by default): the health on the game's nameplates drawn
--- as one long rupee, or a row of 5 rupees (each 20% of health), in the unit's
--- color: red for enemies (the rage rupees' red, as in bear form), the energy gold for neutral, green for friendly NPCs,
--- class color for friendly players (and, with Battleground class colors, for
--- enemy players in battlegrounds). Dead units grey, tapped ones light grey.
--- A cosmetic layer: the game's health bar keeps running under it; its art goes
--- see-through (put back when off), and our full art is cut at the right edge of
--- its fill, so the health values (secret on this client) are never read. The
--- game's own color update and target darkening are post-hooked. Heals on the
--- way, absorb shields and heal absorbs are redrawn the same way: the game still
--- places its own pieces (see-through) along the bar, and each piece cuts a copy
--- of the rupee art, tinted; the over-absorb glows are copied above our art. Forbidden
--- nameplates (friendly ones in dungeons and raids) can't be touched: the game
--- draws those as usual.
+-- Cosmetic: the game's bar runs see-through under our art, cut at its fill, so
+-- secret health is never read; its heal/absorb pieces each cut a tinted copy.
+-- Forbidden nameplates (friendly in dungeons and raids) stay the game's.
 local _, addon = ...
 
 local RUPEE_COUNT = 5
@@ -21,9 +10,9 @@ local NOT_SELECTED_SHADE = 0.6
 local WHITE = { r = 1, g = 1, b = 1 }
 local DEAD_COLOR = { r = 0.5, g = 0.5, b = 0.5 }
 local TAPPED_COLOR = { r = 0.9, g = 0.9, b = 0.9 }
--- The pieces the game places along its health bar (CompactUnitFrame_UpdateHealPrediction),
--- by their key on the health bar, with our look for each: heals in the game's heal
--- green, absorb shields white, heal absorbs dark purple.
+-- Pieces CompactUnitFrame_UpdateHealPrediction places, by key on the health
+-- bar, with our look: heals in the game's heal green, absorb shields white,
+-- heal absorbs dark purple.
 local HEAL_LOOK = { art = "", color = { r = 0, g = 0.659, b = 0.608 }, alpha = 0.75 }
 local PIECES = {
     { key = "myHealPrediction", look = HEAL_LOOK },
@@ -56,7 +45,7 @@ local function inBattleground()
     return instanceType == "pvp"
 end
 
--- The art (file name ending) and color for a unit. A reaction not known counts as hostile.
+-- Art (file name ending) and color for a unit. Unknown reaction: hostile.
 -- Enemies take the rage rupees' red (PowerBarColor.RAGE, as in bear form).
 local function unitLook(unit)
     if known(UnitIsDead(unit)) then return "", DEAD_COLOR end
@@ -129,7 +118,7 @@ local function syncPieces(overlay)
     for _, glow in ipairs(overlay.glows) do glow.texture:SetShown(glow.gameTexture:IsShown()) end
 end
 
--- The game's health bar art, see-through while ours shows; its alpha is kept to put it back.
+-- The game's bar art, see-through while ours shows; alpha kept to put back.
 local function showGameArt(overlay, shown)
     for _, texture in ipairs(overlay.gameArt) do
         if not shown then
@@ -155,7 +144,7 @@ local function createSet(look, parent, kind, layer)
     return set
 end
 
--- A full set in a frame as big as the bar, cut by a clip from the bar's left to edge's right.
+-- A full set as big as the bar, clipped from the bar's left to edge's right.
 local function createCutSet(overlay, parent, look, left, edge)
     local clip = addon.ClipAt(parent, left, edge)
     local row = CreateFrame("Frame", nil, clip)
@@ -218,7 +207,7 @@ local function recolor(overlay, unit)
     paintOverlay(overlay)
 end
 
--- The nameplate's game unit frame, or nil when it is forbidden or has no health bar.
+-- The nameplate's unit frame, or nil when forbidden or without a health bar.
 local function usableUnitFrame(namePlate)
     if not namePlate or namePlate:IsForbidden() then return nil end
     local unitFrame = namePlate.UnitFrame
@@ -244,7 +233,7 @@ local function dressNamePlate(namePlate, unit)
     overlay.frame:Show()
 end
 
--- Puts every nameplate in step with the settings: dressed, or the game's art back.
+-- Puts every nameplate in step with the settings: dressed, or game art back.
 function addon.RefreshNameplates()
     if not addon.Settings().nameplates then
         for _, overlay in pairs(overlays) do
@@ -259,7 +248,8 @@ function addon.RefreshNameplates()
     end
 end
 
--- The game sets the health color on a new unit, a faction change, tapping, death: ours follows.
+-- The game sets the health color on a new unit, faction change, tapping or
+-- death: ours follows.
 hooksecurefunc("CompactUnitFrame_UpdateHealthColor", function(frame)
     local overlay = overlays[frame]
     if overlay and frame.unit and addon.Settings().nameplates then recolor(overlay, frame.unit) end

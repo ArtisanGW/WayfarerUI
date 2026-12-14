@@ -1,17 +1,6 @@
--- Text size: the addon windows drawn at the size the player picks in its settings ("Text size"
--- slider). The whole window scales (texts, rows, icons together), so nothing in it overlaps: at 12,
--- the game normal text size, a window is as built; at 16 it is 16/12 as large. The lowest pick (8)
--- draws texts of 12 at 8: the smallest the player can ask for.
---
--- Needs: the addon table (TextSize puts itself at addonTable.TextSize) and a saved table with a
--- textSize field, given to TextSize.Use once the saved variables are loaded.
---
--- Use:
---   addonTable.TextSize.Register(window)                          -- once the window is built
---   addonTable.TextSize.Use(SavedTable)                           -- on ADDON_LOADED
---   addonTable.TextSize.AddSlider(category, "MyAddon_textSize", SavedTable)  -- settings page
---
--- In a fight a window with secure buttons can't change scale: it changes when the fight ends.
+-- Scales whole windows to the "Text size" pick, so nothing overlaps: 12 (the
+-- game's normal size) is as built. Register(window); Use(saved) on load.
+-- A window with secure buttons can't scale in a fight: it does when it ends.
 
 local _, addonTable = ...
 
@@ -55,13 +44,13 @@ function TextSize.Register(window)
     if not InCombatLockdown() then window:SetScale(TextSize.Scale()) else TextSize.Apply() end
 end
 
--- The saved table holding textSize: read from now on, and every window drawn with it.
+-- The saved table holding textSize: read from now on, every window redrawn.
 function TextSize.Use(savedTable)
     saved = savedTable
     TextSize.Apply()
 end
 
--- The "Text size" slider on the settings page category, saved as savedTable.textSize.
+-- The "Text size" slider on the settings page, saved as savedTable.textSize.
 function TextSize.AddSlider(category, variable, savedTable)
     local setting = Settings.RegisterAddOnSetting(category, variable, "textSize", savedTable,
         Settings.VarType.Number, "Text size", TextSize.BASE)

@@ -1,7 +1,6 @@
--- Stand-ins for the game, enough to run the addon outside it: frames that
--- remember what was done to them, the player frame, the player's health,
--- power, money and bags, and values that are secret like the game's.
--- Returns the harness the tests drive. Run from the repo root.
+-- Game stand-ins: frames that remember calls, the player frame, health, power,
+-- money, bags, and secret values like the game's. Returns the harness the
+-- tests drive. Run from the repo root.
 local harness = { frames = {} }
 
 -- A secret number: any compare or math on it is an error, as in the game.
@@ -70,7 +69,7 @@ local function newFrame(frameType, parent)
     function frame:GetFrameLevel() return 2 end
     function frame:IsShown() return self.shown end
     function frame:IsVisible() return self.shown end
-    -- rect: { left, bottom, width, height }, set by a test; nil: not on screen yet.
+    -- rect: { left, bottom, width, height }, set by a test; nil: not on screen.
     function frame:GetRect()
         local rect = rawget(self, "rect")
         if rect then return rect[1], rect[2], rect[3], rect[4] end
@@ -160,7 +159,7 @@ UnitPowerMax = function(_, powerTypeAsked)
     return harness.maxPower
 end
 harness.class = "PRIEST"
--- Nameplate units: harness.units[unit] = { reaction, player, friend, class, dead, tapped }.
+-- harness.units[unit] = { reaction, player, friend, class, dead, tapped }.
 harness.units = {}
 UnitClass = function(unit)
     local known = harness.units[unit]
@@ -197,7 +196,8 @@ end
 
 SlashCmdList = {}
 
--- The soft interact target: harness.interact = { inRange, cursor (the game cursor name, Speak), namePlate }; nil: none.
+-- Soft interact target: harness.interact = { inRange, cursor (game cursor
+-- name, Speak), namePlate }; nil: none.
 GAMEPAD_FACE_LEFT = "PAD3"
 CreateColor = function(r, g, b, a) return { r = r, g = g, b = b, a = a } end
 GamepadMainActionBarFrame = newFrame("Frame", UIParent)
@@ -215,7 +215,8 @@ SetUnitCursorTexture = function(texture)
     texture:SetTexture("Cursor Crosshair_" .. harness.interact.cursor .. "_64")
     return true
 end
--- The game's nameplates by unit (harness.gameNamePlate); the soft interact one from harness.interact.
+-- The game's nameplates by unit (harness.gameNamePlate); the soft interact
+-- one from harness.interact.
 harness.namePlates = {}
 C_NamePlate = {
     GetNamePlateForUnit = function(unit)
@@ -235,7 +236,7 @@ function harness.namePlate()
     return namePlate
 end
 
--- A game nameplate for unit, with its health bar (110x10), as the game's NamePlateUnitFrameTemplate.
+-- A game nameplate with its health bar (110x10), as NamePlateUnitFrameTemplate.
 function harness.gameNamePlate(unit, forbidden)
     local namePlate = harness.namePlate()
     function namePlate:IsForbidden() return forbidden == true end
@@ -245,7 +246,7 @@ function harness.gameNamePlate(unit, forbidden)
     local healthBar = newFrame("StatusBar", unitFrame.HealthBarsContainer)
     unitFrame.HealthBarsContainer.healthBar = healthBar
     healthBar.width, healthBar.height = 110, 10
-    -- Its art; the heal and absorb pieces and the glows start hidden, as the game's.
+    -- Its art; heal and absorb pieces and glows start hidden, as the game's.
     for _, key in ipairs({ "bgTexture", "deselectedOverlay", "myHealPrediction", "otherHealPrediction", "totalAbsorb",
         "totalAbsorbOverlay", "myHealAbsorb", "myHealAbsorbLeftShadow", "myHealAbsorbRightShadow",
         "overAbsorbGlow", "overHealAbsorbGlow" }) do

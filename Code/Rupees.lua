@@ -1,12 +1,6 @@
--- The power under the hearts: a row of rupees (2 to 5, each an equal share
--- of max power, on their side or standing up) or one long rupee bar. Mana is
--- blue, energy gold (its own art), the others tinted in the game's power color. Empty
--- art under full art; the full art is cut at the right edge of an unseen
--- power StatusBar's fill, like the hearts. Power values can be secret on this
--- client: they go straight to the StatusBar, never compared or computed.
--- A druid in a form without mana keeps its mana rupees at their place; the
--- form's power gets a second row, its end lined up with the hearts' end
--- (right after the mana row when the hearts are too short for both).
+-- Power rupees, cut at an unseen StatusBar's fill like the hearts: secret
+-- values are never compared. A druid form keeps the mana row; the form's power
+-- gets a second row ending at the hearts' end (or right after mana if short).
 local _, addon = ...
 
 local MEDIA = "Interface\\AddOns\\WayfarerUI\\Code\\Media\\"
@@ -18,16 +12,17 @@ local RUPEE_GAP = 2
 local BAR_HEIGHT = 16
 local BAR_END_WIDTH = 12
 local BAR_END_SHARE = 24 / 128
--- The rows start 4 px in from the hearts and end 4 px before their end (the hearts' art margin).
+-- Rows start 4 px in from the hearts and end 4 px before (their art margin).
 local HEARTS_MARGIN = 4
 local ROW_GAP = 12
 -- Classes whose forms swap mana for another power, the mana still there.
 local MANA_KEPT_IN_FORMS = { DRUID = true }
--- Powers with their own art (file name ending, energy's then the gold shade's); the others tint the blue art.
+-- Powers with their own art (file name ending, then the gold shade's); the
+-- others tint the blue art.
 local POWER_ART = { ENERGY = "-energy" }
 
 local heartsHealthBar
--- powerRow: the power shown now; manaRow: mana while a form shows another power.
+-- powerRow: the power shown now; manaRow: mana while a form shows another.
 local powerRow, manaRow
 local manaBeside = false
 
@@ -35,8 +30,8 @@ local function isSecret(value)
     return issecretvalue ~= nil and issecretvalue(value)
 end
 
--- A row's (or look's) art: its own files for a power in POWER_ART; else the blue art,
--- turned grey and tinted with the power's color (nil: blue as drawn). Full and
+-- A row's (or look's) art: its own files for a POWER_ART power; else the blue
+-- art, greyed and tinted with the power's color (nil: blue as drawn). Full and
 -- empty art alike, so both move from the blue the same way.
 local function paint(texture, look)
     texture:SetTexture(MEDIA .. texture.artName .. look.art .. ".png")
@@ -114,7 +109,8 @@ local function placeRupee(texture, index, width, height, upright)
     end
 end
 
--- Left end, middle, right end; placed by layoutBarParts. look: a row, or anything with art and color.
+-- Left end, middle, right end; placed by layoutBarParts. look: anything with
+-- art and color.
 local function createBarParts(look, list, parent, file, layer)
     for index = 1, 3 do
         local texture = parent:CreateTexture(nil, layer)
@@ -128,7 +124,7 @@ local function createBarParts(look, list, parent, file, layer)
     list[3]:SetTexCoord(1 - BAR_END_SHARE, 1, 0, 1)
 end
 
--- The ends keep their shape (3/4 as wide as the bar is high), the middle stretches.
+-- The ends keep their shape (3/4 as wide as the bar is high), middle stretches.
 local function layoutBarParts(list, width, height)
     local endWidth = height * BAR_END_WIDTH / BAR_HEIGHT
     for _, texture in ipairs(list) do texture:SetHeight(height) end
@@ -165,7 +161,7 @@ function addon.CreateRupees(parent, healthBar)
     manaRow = createRow(parent)
 end
 
--- Lays out one row as the settings ask, barWidth for the bar; returns its width and height.
+-- Lays out one row, barWidth for the bar; returns its width and height.
 local function layoutRow(row, settings, barWidth)
     row.powerBar:Show()
     showAll(row.emptyBarParts, settings.rupeeBar)

@@ -1,6 +1,5 @@
--- The settings page (Options > AddOns > Interface > Wayfarer UI): a checkbox and sliders,
--- so the controller can move through the page. /wfui and the addon
--- compartment open it.
+-- The settings page: game checkboxes and sliders, so the controller can move
+-- through it. /wfui and the addon compartment open it.
 local _, addon = ...
 
 local function addSlider(category, key, label, tooltip, minimum, maximum, step, formatter, onChange)
