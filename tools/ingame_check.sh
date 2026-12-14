@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # In-game check, run in the background with no one at the game:
-#   1. installs Wayfarer UI and DevTools/DevWayfarerUIProbe
+#   1. installs Wayfarer UI and DevTools/Probes/DevWayfarerUIProbe
 #   2. reloads; the probe records the hearts, the player frame and the
 #      purse, and takes a screenshot
 #   3. removes the probe, reloads again to save the results, prints them
@@ -11,7 +11,7 @@ wow="$(cd "$repo/../.." && pwd)"
 game="${WOW_GAME_DIR:-/var/mnt/Jeux/Jeux - Installations/World of Warcraft/_forever_}"
 addons="$game/Interface/AddOns"
 saved="$game/WTF/Account/129527646#1/SavedVariables"
-probe="$wow/Development/DevTools/DevWayfarerUIProbe"
+probe="$wow/Development/DevTools/Probes/DevWayfarerUIProbe"
 # Never left in the game: removed on every exit, and before the reload that saves its results
 # (the game saves a loaded addon's settings with its folder gone; it then doesn't load again).
 trap 'rm -rf "$addons/DevWayfarerUIProbe"' EXIT

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # In-game check of the rupee nameplates, run in the background with no one at the game:
-#   1. installs Wayfarer UI and DevTools/DevWayfarerNameplatesProbe
+#   1. installs Wayfarer UI and DevTools/Probes/DevWayfarerNameplatesProbe
 #   2. reloads; the probe turns Rupee nameplates on, waits for a nameplate (up to
 #      10 min), records the nameplates and takes 2 screenshots (long rupee, the
 #      row), then puts the settings back (heals and absorbs: tests/run_wowlua.sh)
@@ -14,7 +14,7 @@ game="${WOW_GAME_DIR:-/var/mnt/Jeux/Jeux - Installations/World of Warcraft/_fore
 addons="$game/Interface/AddOns"
 saved="$game/WTF/Account/129527646#1/SavedVariables"
 probe_name=DevWayfarerNameplatesProbe
-probe="$wow/Development/DevTools/$probe_name"
+probe="$wow/Development/DevTools/Probes/$probe_name"
 # Never left in the game: removed on every exit, and before the reload that saves its results.
 trap 'rm -rf "$addons/$probe_name"' EXIT
 
