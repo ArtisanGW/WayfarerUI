@@ -1,6 +1,6 @@
--- Scales whole windows to the "Text size" pick, so nothing overlaps: 12 (the
--- game's normal size) is as built. Register(window); Use(saved) on load.
--- A window with secure buttons can't scale in a fight: it does when it ends.
+-- Text size: the whole window scales (12 = as built, 16 = 16/12, 8 the least).
+-- Register(window), Use(saved) on ADDON_LOADED, AddSlider(category, var, db).
+-- In a fight a window with secure buttons rescales when the fight ends.
 
 local _, addonTable = ...
 
