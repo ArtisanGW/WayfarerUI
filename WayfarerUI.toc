@@ -4,7 +4,7 @@
 ## Author: Artisan
 ## Version: @project-version@
 ## SavedVariables: WayfarerUIDB
-## Category: Unreleased Interface
+## Category: Interface
 ## IconTexture: Interface\AddOns\WayfarerUI\Code\Media\icon-64.png
 ## AddonCompartmentFunc: WayfarerUI_OnAddonCompartmentClick
 

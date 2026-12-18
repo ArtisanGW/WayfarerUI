@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.0
 
 - A row of hearts for your health in Guild Wars health red, faceted with a glint like the rupees, in place of the player frame.
 - Health and power fill in smoothly between the game's regen ticks, at the ticks' own pace; losses show at once.
